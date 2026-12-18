@@ -8,75 +8,76 @@
   <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description }}{% endblock %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background-color: #FAF7F2; color: #1F2421; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background-color: #F6F1EA; color: #24191A; }
     h1, h2, h3, h4, .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1F2421] antialiased">
+<body class="min-h-screen flex flex-col bg-[#F6F1EA] text-[#24191A] antialiased">
 
   <!-- Top Announcement Bar -->
-  <div class="bg-[#14213D] text-[#FAF7F2] text-xs tracking-widest uppercase py-2 px-4 text-center">
-    Complimentary shipping on orders above {{ site_settings.free_shipping_threshold|inr }} &middot; Prepaid Online Checkout Only
+  <div class="bg-[#14213D] text-[#F6F1EA] text-[10px] tracking-[0.25em] uppercase py-2 px-4 text-center border-b border-[#C5A059]/30">
+    Complimentary Shipping Above {{ site_settings.free_shipping_threshold|inr }} &middot; Prepaid Online Checkout
   </div>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur border-b border-[#E7DFD3]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+  <!-- Royal Burgundy Editorial Header -->
+  <header class="sticky top-0 z-40 bg-[#4B181E] text-[#F6F1EA] border-b border-[#C5A059]/25 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <!-- Mobile menu toggle -->
-      <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden p-2 text-[#14213D]" aria-label="Open menu">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden p-1.5 text-[#F6F1EA]" aria-label="Open menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
 
-      <!-- Brand Logo -->
-      <a href="{% url 'storefront:home' %}" class="flex items-center shrink-0">
-        <img src="{% static 'images/logo.svg' %}" alt="{{ site_settings.brand_name }}" class="h-11 w-auto">
-      </a>
-
-      <!-- Desktop Navigation -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-[#14213D]">
-        <a href="{% url 'storefront:shop' %}" class="hover:text-[#6B1D2F] transition-colors">Shop All</a>
-        {% for cat in nav_categories %}
-          <a href="{{ cat.get_absolute_url }}" class="hover:text-[#6B1D2F] transition-colors">{{ cat.name }}</a>
+      <!-- Left Navigation -->
+      <nav class="hidden lg:flex items-center gap-6 text-[11px] tracking-[0.2em] uppercase font-medium text-[#F6F1EA]/90">
+        <a href="{% url 'storefront:shop' %}" class="hover:text-[#C5A059] transition-colors">Catalogue</a>
+        {% for cat in nav_categories|slice:":3" %}
+          <a href="{{ cat.get_absolute_url }}" class="hover:text-[#C5A059] transition-colors">{{ cat.name }}</a>
         {% endfor %}
-        <a href="{% url 'storefront:about' %}" class="hover:text-[#6B1D2F] transition-colors">Our Story</a>
-        <a href="{% url 'storefront:contact' %}" class="hover:text-[#6B1D2F] transition-colors">Contact</a>
+        <a href="{% url 'storefront:about' %}" class="hover:text-[#C5A059] transition-colors">Our Story</a>
+        <a href="{% url 'storefront:contact' %}" class="hover:text-[#C5A059] transition-colors">Contact</a>
       </nav>
 
-      <!-- Right Actions -->
-      <div class="flex items-center gap-4 text-sm">
-        <a href="{% url 'orders:track' %}" class="hidden sm:inline text-[#14213D] hover:text-[#6B1D2F] transition-colors">Track Order</a>
+      <!-- Center Emblem / Brand Logo -->
+      <a href="{% url 'storefront:home' %}" class="flex items-center justify-center shrink-0">
+        <div class="bg-[#F6F1EA] px-3 py-1 rounded-full border border-[#C5A059]/60 shadow-sm">
+          <img src="{% static 'images/logo.svg' %}" alt="{{ site_settings.brand_name }}" class="h-7 w-auto">
+        </div>
+      </a>
+
+      <!-- Right Utility Links -->
+      <div class="flex items-center gap-5 text-[11px] tracking-[0.18em] uppercase font-medium">
+        <a href="{% url 'storefront:shop' %}" class="hidden sm:inline hover:text-[#C5A059] transition-colors">Search</a>
+        <a href="{% url 'orders:track' %}" class="hidden md:inline hover:text-[#C5A059] transition-colors">Track</a>
         {% if user.is_authenticated %}
           {% if user.is_dashboard_authorized %}
-            <a href="{% url 'dashboard:overview' %}" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full bg-[#14213D] text-[#FAF7F2] text-xs font-medium hover:bg-[#6B1D2F] transition-colors">Dashboard</a>
+            <a href="{% url 'dashboard:overview' %}" class="hidden sm:inline px-2.5 py-1 rounded-full border border-[#C5A059] text-[#E7D3A8] hover:bg-[#C5A059] hover:text-[#14213D] transition-colors">Studio</a>
           {% endif %}
-          <a href="{% url 'accounts:profile' %}" class="text-[#14213D] hover:text-[#6B1D2F]" title="Account">Account</a>
+          <a href="{% url 'accounts:profile' %}" class="hover:text-[#C5A059] transition-colors">Profile</a>
         {% else %}
-          <a href="{% url 'accounts:login' %}" class="text-[#14213D] hover:text-[#6B1D2F]">Sign In</a>
+          <a href="{% url 'accounts:login' %}" class="hover:text-[#C5A059] transition-colors">Sign In</a>
         {% endif %}
-
-        <a href="{% url 'cart:detail' %}" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C5A059]/60 bg-white text-[#14213D] hover:border-[#6B1D2F] transition-colors">
-          <svg class="w-4 h-4 text-[#6B1D2F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span class="font-semibold">{{ cart_item_count }}</span>
+        <a href="{% url 'cart:detail' %}" class="hover:text-[#C5A059] transition-colors whitespace-nowrap">
+          Cart (<span class="text-[#E7D3A8]">{{ cart_item_count }}</span>)
         </a>
       </div>
     </div>
 
     <!-- Mobile Nav -->
-    <div id="mobile-nav" class="hidden lg:hidden border-t border-[#E7DFD3] bg-[#FAF7F2] px-4 py-4 space-y-2 text-sm">
-      <a href="{% url 'storefront:shop' %}" class="block py-1.5 font-medium text-[#14213D]">Shop All</a>
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-[#C5A059]/20 bg-[#3B1217] px-4 py-4 space-y-2 text-xs tracking-[0.18em] uppercase">
+      <a href="{% url 'storefront:shop' %}" class="block py-1.5 text-[#E7D3A8]">Catalogue</a>
       {% for cat in nav_categories %}
-        <a href="{{ cat.get_absolute_url }}" class="block py-1.5 text-stone-700">{{ cat.name }}</a>
+        <a href="{{ cat.get_absolute_url }}" class="block py-1.5 text-[#F6F1EA]/85">{{ cat.name }}</a>
       {% endfor %}
-      <a href="{% url 'storefront:about' %}" class="block py-1.5 text-stone-700">Our Story</a>
-      <a href="{% url 'storefront:contact' %}" class="block py-1.5 text-stone-700">Contact</a>
-      <a href="{% url 'orders:track' %}" class="block py-1.5 text-stone-700">Track Order</a>
+      <a href="{% url 'storefront:about' %}" class="block py-1.5 text-[#F6F1EA]/85">Our Story</a>
+      <a href="{% url 'storefront:contact' %}" class="block py-1.5 text-[#F6F1EA]/85">Contact</a>
+      <a href="{% url 'orders:track' %}" class="block py-1.5 text-[#F6F1EA]/85">Track Order</a>
       {% if user.is_authenticated and user.is_dashboard_authorized %}
-        <a href="{% url 'dashboard:overview' %}" class="block py-1.5 font-semibold text-[#6B1D2F]">Owner Dashboard</a>
+        <a href="{% url 'dashboard:overview' %}" class="block py-1.5 text-[#C5A059]">Owner Dashboard</a>
       {% endif %}
     </div>
   </header>
@@ -85,7 +86,7 @@
   {% if messages %}
     <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
       {% for message in messages %}
-        <div class="rounded-md px-4 py-3 text-sm border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-900{% elif message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-900{% else %}bg-[#F5EFE6] border-[#C5A059]/40 text-[#14213D]{% endif %}">
+        <div class="rounded-md px-4 py-3 text-sm border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-900{% elif message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-900{% else %}bg-white border-[#C5A059]/40 text-[#14213D]{% endif %}">
           {{ message }}
         </div>
       {% endfor %}
@@ -98,10 +99,10 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-[#14213D] text-[#FAF7F2] mt-20 border-t-2 border-[#C5A059]">
+  <footer class="bg-[#14213D] text-[#F6F1EA] mt-0 border-t-2 border-[#C5A059]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
       <div class="md:col-span-2 space-y-4">
-        <div class="inline-block bg-[#FAF7F2] px-3 py-1.5 rounded">
+        <div class="inline-block bg-[#F6F1EA] px-3 py-1.5 rounded">
           <img src="{% static 'images/logo.svg' %}" alt="{{ site_settings.brand_name }}" class="h-9 w-auto">
         </div>
         <p class="text-sm text-stone-300 max-w-md leading-relaxed">{{ site_settings.tagline }}</p>
@@ -135,7 +136,7 @@
   <!-- Floating WhatsApp Button -->
   {% if whatsapp_url %}
     <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
-       class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-[#6B1D2F] text-[#FAF7F2] px-4 py-3 shadow-lg border border-[#C5A059] hover:bg-[#541524] transition-all text-xs font-semibold tracking-wide">
+       class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-[#4B181E] text-[#F6F1EA] px-4 py-3 shadow-lg border border-[#C5A059] hover:bg-[#14213D] transition-all text-xs font-semibold tracking-wider uppercase">
       <span>WhatsApp</span>
     </a>
   {% endif %}

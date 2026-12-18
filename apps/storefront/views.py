@@ -59,12 +59,19 @@ def home(request):
             )
         resolved_sections.append(data)
 
+    showcase_products = list(_active_products_qs().filter(is_featured=True).order_by("-created_at")[:4])
+    if len(showcase_products) < 4:
+        existing_ids = [p.id for p in showcase_products]
+        extra = list(_active_products_qs().exclude(id__in=existing_ids).order_by("-created_at")[: 4 - len(showcase_products)])
+        showcase_products.extend(extra)
+
     return render(
         request,
         "storefront/home.html",
         {
             "banners": banners,
             "resolved_sections": resolved_sections,
+            "showcase_products": showcase_products,
         },
     )
 
