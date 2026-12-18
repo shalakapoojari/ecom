@@ -1,0 +1,105 @@
+from decimal import Decimal
+from django.core import mail
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from apps.accounts.models import User
+from apps.catalog.models import Category, Product, ProductVariant
+from apps.orders.models import Order, OrderItem
+from apps.shipping.models import Shipment
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class DashboardAndStorefrontTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="owner",
+            email="owner@shivaniarts.com",
+            password="StrongPassword123!",
+            role=User.Role.OWNER,
+        )
+        self.customer = User.objects.create_user(
+            username="cust",
+            email="cust@example.com",
+            password="StrongPassword123!",
+            role=User.Role.CUSTOMER,
+        )
+        self.cat = Category.objects.create(name="Clutches")
+        self.product = Product.objects.create(
+            name="Zari Clutch",
+            category=self.cat,
+            base_price=Decimal("2200.00"),
+            is_new_arrival=True,
+        )
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            sku="SA-ZAR-01",
+            name="Navy Gold",
+            price=Decimal("2200.00"),
+            stock_quantity=5,
+        )
+
+    def test_dashboard_access_control(self):
+        resp_anon = self.client.get(reverse("dashboard:overview"))
+        self.assertEqual(resp_anon.status_code, 302)
+
+        self.client.force_login(self.customer)
+        resp_cust = self.client.get(reverse("dashboard:overview"))
+        self.assertEqual(resp_cust.status_code, 302)
+
+        self.client.force_login(self.owner)
+        resp_owner = self.client.get(reverse("dashboard:overview"))
+        self.assertEqual(resp_owner.status_code, 200)
+
+    def test_shipment_creation_sends_tracking_email(self):
+        order = Order.objects.create(
+            customer_name="Ananya",
+            customer_email="ananya@example.com",
+            customer_phone="9876543210",
+            shipping_address_line_1="10 MG Road",
+            shipping_city="Pune",
+            shipping_state="Maharashtra",
+            shipping_postal_code="411001",
+            subtotal=Decimal("2200.00"),
+            total_amount=Decimal("2200.00"),
+            payment_status=Order.PaymentStatus.PAID,
+            status=Order.Status.CONFIRMED,
+        )
+        OrderItem.objects.create(
+            order=order,
+            variant=self.variant,
+            product_name=self.product.name,
+            variant_name=self.variant.name,
+            sku=self.variant.sku,
+            unit_price=self.variant.price,
+            quantity=1,
+            line_total=self.variant.price,
+        )
+        self.client.force_login(self.owner)
+        resp = self.client.post(
+            reverse("dashboard:shipment_create", args=[order.order_number]),
+            {
+                "courier_name": "BlueDart",
+                "tracking_number": "BD123456789",
+                "tracking_url": "https://bluedart.com/track/BD123456789",
+                "status": Shipment.Status.SHIPPED,
+                "location": "Mumbai Hub",
+                "description": "Dispatched",
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        order.refresh_from_db()
+        self.assertEqual(order.fulfillment_status, Order.FulfillmentStatus.SHIPPED)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("BD123456789", mail.outbox[0].body)
+
+    def test_storefront_pages_render(self):
+        for url in [
+            reverse("storefront:home"),
+            reverse("storefront:shop"),
+            self.cat.get_absolute_url(),
+            self.product.get_absolute_url(),
+            reverse("storefront:about"),
+            reverse("storefront:contact"),
+        ]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)

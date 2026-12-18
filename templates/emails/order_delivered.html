@@ -1,0 +1,5 @@
+{% extends "emails/base_email.html" %}
+{% block content %}
+<h2 style="color:#6B1D2F;margin-top:0;">Order Delivered — {{ order.order_number }}</h2>
+<p>Hello {{ order.customer_name }}, your order has been delivered. We hope you love your pieces from Shivani Arts!</p>
+{% endblock %}

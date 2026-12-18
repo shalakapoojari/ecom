@@ -1,0 +1,45 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_heading %}Homepage Builder{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-[#14213D]">Hero Banners</h2>
+      <a href="{% url 'dashboard:banner_create' %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-xs font-semibold">+ New Banner</a>
+    </div>
+    <div class="divide-y divide-[#E7DFD3] text-sm">
+      {% for b in banners %}
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-medium text-[#14213D]">{{ b.title }}</p>
+            <p class="text-xs text-stone-500">Order: {{ b.display_order }} &middot; Active: {{ b.is_active|yesno:"Yes,No" }}</p>
+          </div>
+          <a href="{% url 'dashboard:banner_edit' b.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
+        </div>
+      {% empty %}
+        <p class="text-stone-500 text-sm">No hero banners configured.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-[#14213D]">Homepage Sections</h2>
+      <a href="{% url 'dashboard:section_create' %}" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold">+ New Section</a>
+    </div>
+    <div class="divide-y divide-[#E7DFD3] text-sm">
+      {% for s in sections %}
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-medium text-[#14213D]">{{ s.title }} <span class="text-xs text-stone-500">({{ s.get_section_type_display }})</span></p>
+            <p class="text-xs text-stone-500">Order: {{ s.display_order }} &middot; Active: {{ s.is_active|yesno:"Yes,No" }}</p>
+          </div>
+          <a href="{% url 'dashboard:section_edit' s.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
+        </div>
+      {% empty %}
+        <p class="text-stone-500 text-sm">No homepage sections configured.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

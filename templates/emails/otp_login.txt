@@ -1,0 +1,5 @@
+Hello {{ user.first_name|default:user.username }},
+
+Your Shivani Arts sign-in verification code is: {{ otp_code }}
+
+This code expires in 10 minutes.

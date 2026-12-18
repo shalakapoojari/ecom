@@ -1,0 +1,9 @@
+{% extends "emails/base_email.html" %}
+{% block content %}
+<h2 style="color:#6B1D2F;margin-top:0;">Introducing {{ product.name }}</h2>
+<p>Hello {{ user.first_name|default:user.username }},</p>
+<p>A new piece has just arrived in our <strong>{{ product.category.name }}</strong> collection.</p>
+{% if product.short_description %}<p>{{ product.short_description }}</p>{% endif %}
+<p><strong>Starting at:</strong> ₹{{ product.display_price }}</p>
+<p><a href="{{ site_url }}{{ product.get_absolute_url }}" style="display:inline-block;background-color:#6B1D2F;color:#FAF7F2;padding:10px 22px;text-decoration:none;border-radius:4px;">Discover Piece</a></p>
+{% endblock %}

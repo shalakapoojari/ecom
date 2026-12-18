@@ -1,0 +1,1 @@
+Hello {{ order.customer_name }}, your order {{ order.order_number }} has been cancelled. If a payment was captured, a refund will be processed to your original payment method.

@@ -1,0 +1,5 @@
+Hello {{ order.customer_name }},
+
+Your order {{ order.order_number }} has been placed (Total: INR {{ order.total_amount }}).
+
+Complete payment here: {{ site_url }}/orders/{{ order.order_number }}/pay/?token={{ order.access_token }}

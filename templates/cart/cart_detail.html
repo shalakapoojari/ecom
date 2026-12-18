@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Shopping Bag | Shivani Arts{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+  <h1 class="font-editorial text-4xl text-[#14213D] mb-8">Your Shopping Bag</h1>
+
+  {% if items %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 space-y-4">
+        {% for item in items %}
+          <div class="bg-white border border-[#E7DFD3] rounded-xl p-4 sm:p-5 flex gap-4 items-center">
+            <div class="w-20 h-24 rounded-md bg-[#F5EFE6] overflow-hidden shrink-0">
+              {% if item.variant.product.primary_image %}
+                <img src="{{ item.variant.product.primary_image.image.url }}" alt="{{ item.variant.product.name }}" class="w-full h-full object-cover">
+              {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+              <a href="{{ item.variant.product.get_absolute_url }}" class="font-editorial text-xl text-[#14213D] hover:text-[#6B1D2F] block truncate">{{ item.variant.product.name }}</a>
+              <p class="text-xs text-stone-500">{{ item.variant.name }} &middot; SKU: {{ item.variant.sku }}</p>
+              <p class="text-sm font-semibold text-[#6B1D2F] mt-1">{{ item.variant.price|inr }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <form method="post" action="{% url 'cart:update' item.id %}" class="flex items-center gap-1.5">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.variant.stock_quantity }}" class="w-16 rounded border border-stone-300 px-2 py-1 text-sm text-center">
+                <button type="submit" class="px-2.5 py-1 rounded border border-stone-300 text-xs hover:border-[#14213D]">Update</button>
+              </form>
+              <form method="post" action="{% url 'cart:remove' item.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-xs text-red-700 hover:underline px-2">Remove</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 h-fit space-y-4">
+        <h2 class="font-editorial text-2xl text-[#14213D]">Order Summary</h2>
+        <div class="space-y-2 text-sm border-b border-[#E7DFD3] pb-4">
+          <div class="flex justify-between"><span>Subtotal</span><span>{{ cart.subtotal|inr }}</span></div>
+          <div class="flex justify-between"><span>Shipping</span><span>{% if cart.shipping_cost == 0 %}Complimentary{% else %}{{ cart.shipping_cost|inr }}{% endif %}</span></div>
+        </div>
+        <div class="flex justify-between font-semibold text-base text-[#14213D]">
+          <span>Total</span>
+          <span>{{ cart.total|inr }}</span>
+        </div>
+        <a href="{% url 'cart:checkout' %}" class="block w-full text-center py-3 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-semibold text-sm hover:bg-[#541524] transition-colors">
+          Proceed to Checkout
+        </a>
+        <p class="text-[11px] text-stone-500 text-center">Secure prepaid checkout via Razorpay (UPI, Cards, Netbanking).</p>
+      </div>
+    </div>
+  {% else %}
+    <div class="bg-white border border-[#E7DFD3] rounded-xl p-12 text-center">
+      <p class="font-editorial text-2xl text-[#14213D]">Your bag is currently empty.</p>
+      <a href="{% url 'storefront:shop' %}" class="inline-block mt-4 px-6 py-3 rounded-md bg-[#6B1D2F] text-[#FAF7F2] text-sm font-semibold">Explore Collection</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

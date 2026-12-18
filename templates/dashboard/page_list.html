@@ -1,0 +1,36 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_heading %}Content Pages &amp; Customer Inquiries{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-[#14213D]">Pages (About Us, Policies)</h2>
+      <a href="{% url 'dashboard:page_create' %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-xs font-semibold">+ New Page</a>
+    </div>
+    <div class="divide-y divide-[#E7DFD3] text-sm">
+      {% for p in pages %}
+        <div class="py-2.5 flex justify-between">
+          <span><strong>{{ p.title }}</strong> <span class="text-xs text-stone-500">(/{{ p.slug }}/)</span></span>
+          <a href="{% url 'dashboard:page_edit' p.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
+        </div>
+      {% empty %}
+        <p class="text-stone-500 text-sm">No content pages yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+    <h2 class="font-semibold text-[#14213D] mb-4">Recent Contact Inquiries</h2>
+    <div class="divide-y divide-[#E7DFD3] text-sm">
+      {% for inq in inquiries %}
+        <div class="py-3">
+          <p class="font-medium text-[#14213D]">{{ inq.subject }} &mdash; {{ inq.name }} ({{ inq.email }})</p>
+          <p class="text-stone-600 text-xs mt-1">{{ inq.message }}</p>
+        </div>
+      {% empty %}
+        <p class="text-stone-500 text-sm">No contact inquiries yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

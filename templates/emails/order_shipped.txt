@@ -1,0 +1,8 @@
+Hello {{ order.customer_name }},
+
+Your order {{ order.order_number }} has been shipped!
+{% if shipment %}Courier: {{ shipment.courier_name }}
+Tracking Number: {{ shipment.tracking_number }}
+{% if shipment.tracking_url %}Track here: {{ shipment.tracking_url }}{% endif %}{% endif %}
+
+View order details: {{ site_url }}/orders/{{ order.order_number }}/confirmation/?token={{ order.access_token }}

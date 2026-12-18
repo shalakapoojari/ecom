@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}
+  {% if current_category %}{{ current_category.meta_title|default:current_category.name }} | Shivani Arts
+  {% elif current_collection %}{{ current_collection.name }} | Shivani Arts
+  {% else %}Shop | Shivani Arts{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <!-- Header -->
+  <div class="border-b border-[#E7DFD3] pb-6 mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-xs uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Shivani Arts</p>
+      <h1 class="font-editorial text-4xl text-[#14213D] mt-1">
+        {% if current_category %}{{ current_category.name }}
+        {% elif current_collection %}{{ current_collection.name }}
+        {% else %}All Creations{% endif %}
+      </h1>
+      {% if current_category and current_category.description %}
+        <p class="text-sm text-stone-600 mt-2 max-w-2xl">{{ current_category.description }}</p>
+      {% elif current_collection and current_collection.description %}
+        <p class="text-sm text-stone-600 mt-2 max-w-2xl">{{ current_collection.description }}</p>
+      {% endif %}
+    </div>
+    <p class="text-xs text-stone-500">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <!-- Filters Sidebar -->
+    <aside class="lg:col-span-1 space-y-6">
+      <form method="get" class="bg-white border border-[#E7DFD3] rounded-xl p-5 space-y-5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Search</label>
+          <input type="text" name="q" value="{{ q }}" placeholder="Search pieces..." class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-[#6B1D2F] focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Sort By</label>
+          <select name="sort" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-[#6B1D2F] focus:outline-none">
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest First</option>
+            <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </div>
+
+        {% for attr in filter_attrs %}
+          {% if attr.options.exists %}
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">{{ attr.name }}</label>
+              <select name="attr_{{ attr.code }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-[#6B1D2F] focus:outline-none">
+                <option value="">All</option>
+                {% for opt in attr.options.all %}
+                  <option value="{{ opt.id }}" {% if opt.id in active_attr_option_ids %}selected{% endif %}>{{ opt.value }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2 rounded-md bg-[#6B1D2F] text-[#FAF7F2] text-sm font-medium hover:bg-[#541524]">Apply</button>
+          <a href="{{ request.path }}" class="px-3 py-2 rounded-md border border-stone-300 text-sm text-stone-700 hover:bg-stone-50">Reset</a>
+        </div>
+      </form>
+
+      <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
+        <h2 class="font-editorial text-xl text-[#14213D] mb-3">Categories</h2>
+        <ul class="space-y-1.5 text-sm">
+          <li><a href="{% url 'storefront:shop' %}" class="text-stone-700 hover:text-[#6B1D2F]">All Categories</a></li>
+          {% for cat in categories %}
+            <li>
+              <a href="{{ cat.get_absolute_url }}" class="block py-0.5 {% if current_category.id == cat.id %}font-semibold text-[#6B1D2F]{% else %}text-stone-700 hover:text-[#6B1D2F]{% endif %}">
+                {{ cat.full_path_name }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      {% if collections %}
+      <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
+        <h2 class="font-editorial text-xl text-[#14213D] mb-3">Collections</h2>
+        <ul class="space-y-1.5 text-sm">
+          {% for col in collections %}
+            <li>
+              <a href="{{ col.get_absolute_url }}" class="block py-0.5 {% if current_collection.id == col.id %}font-semibold text-[#6B1D2F]{% else %}text-stone-700 hover:text-[#6B1D2F]{% endif %}">
+                {{ col.name }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </aside>
+
+    <!-- Product Grid -->
+    <div class="lg:col-span-3">
+      {% if page_obj.object_list %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
+          {% for product in page_obj.object_list %}
+            {% include "partials/product_card.html" with product=product %}
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <div class="mt-10 flex justify-center gap-2 text-sm">
+            {% if page_obj.has_previous %}
+              <a href="{% query_transform page=page_obj.previous_page_number %}" class="px-4 py-2 rounded border border-[#E7DFD3] bg-white hover:border-[#6B1D2F]">Previous</a>
+            {% endif %}
+            <span class="px-4 py-2 text-stone-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+              <a href="{% query_transform page=page_obj.next_page_number %}" class="px-4 py-2 rounded border border-[#E7DFD3] bg-white hover:border-[#6B1D2F]">Next</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="bg-white border border-[#E7DFD3] rounded-xl p-12 text-center">
+          <p class="font-editorial text-2xl text-[#14213D]">No pieces match your selection.</p>
+          <a href="{% url 'storefront:shop' %}" class="inline-block mt-4 px-5 py-2.5 rounded-md bg-[#6B1D2F] text-[#FAF7F2] text-sm">Browse All</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

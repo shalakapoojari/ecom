@@ -1,0 +1,23 @@
+{% extends "emails/base_email.html" %}
+{% block content %}
+<h2 style="color:#6B1D2F;margin-top:0;">We Have Received Your Order, {{ order.customer_name }}</h2>
+<p>Your order <strong>{{ order.order_number }}</strong> has been placed and is awaiting payment completion.</p>
+<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;margin:16px 0;border:1px solid #E7DFD3;">
+  <thead>
+    <tr style="background-color:#FAF7F2;color:#14213D;text-align:left;font-size:12px;">
+      <th>Item</th><th>Qty</th><th style="text-align:right;">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in order.items.all %}
+    <tr style="border-top:1px solid #E7DFD3;">
+      <td>{{ item.product_name }} <span style="color:#666;">({{ item.variant_name }})</span></td>
+      <td>{{ item.quantity }}</td>
+      <td style="text-align:right;">₹{{ item.line_total }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p><strong>Total Payable:</strong> ₹{{ order.total_amount }}</p>
+<p><a href="{{ site_url }}/orders/{{ order.order_number }}/pay/?token={{ order.access_token }}" style="display:inline-block;background-color:#6B1D2F;color:#FAF7F2;padding:10px 20px;text-decoration:none;border-radius:4px;">Complete Payment</a></p>
+{% endblock %}

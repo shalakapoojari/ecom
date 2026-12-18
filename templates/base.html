@@ -1,0 +1,145 @@
+{% load static core_tags %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_settings.meta_title|default:"Shivani Arts" }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description }}{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background-color: #FAF7F2; color: #1F2421; }
+    h1, h2, h3, h4, .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1F2421] antialiased">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-[#14213D] text-[#FAF7F2] text-xs tracking-widest uppercase py-2 px-4 text-center">
+    Complimentary shipping on orders above {{ site_settings.free_shipping_threshold|inr }} &middot; Prepaid Online Checkout Only
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur border-b border-[#E7DFD3]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Mobile menu toggle -->
+      <button type="button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="lg:hidden p-2 text-[#14213D]" aria-label="Open menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <!-- Brand Logo -->
+      <a href="{% url 'storefront:home' %}" class="flex items-center shrink-0">
+        <img src="{% static 'images/logo.svg' %}" alt="{{ site_settings.brand_name }}" class="h-11 w-auto">
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-[#14213D]">
+        <a href="{% url 'storefront:shop' %}" class="hover:text-[#6B1D2F] transition-colors">Shop All</a>
+        {% for cat in nav_categories %}
+          <a href="{{ cat.get_absolute_url }}" class="hover:text-[#6B1D2F] transition-colors">{{ cat.name }}</a>
+        {% endfor %}
+        <a href="{% url 'storefront:about' %}" class="hover:text-[#6B1D2F] transition-colors">Our Story</a>
+        <a href="{% url 'storefront:contact' %}" class="hover:text-[#6B1D2F] transition-colors">Contact</a>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-4 text-sm">
+        <a href="{% url 'orders:track' %}" class="hidden sm:inline text-[#14213D] hover:text-[#6B1D2F] transition-colors">Track Order</a>
+        {% if user.is_authenticated %}
+          {% if user.is_dashboard_authorized %}
+            <a href="{% url 'dashboard:overview' %}" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full bg-[#14213D] text-[#FAF7F2] text-xs font-medium hover:bg-[#6B1D2F] transition-colors">Dashboard</a>
+          {% endif %}
+          <a href="{% url 'accounts:profile' %}" class="text-[#14213D] hover:text-[#6B1D2F]" title="Account">Account</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="text-[#14213D] hover:text-[#6B1D2F]">Sign In</a>
+        {% endif %}
+
+        <a href="{% url 'cart:detail' %}" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#C5A059]/60 bg-white text-[#14213D] hover:border-[#6B1D2F] transition-colors">
+          <svg class="w-4 h-4 text-[#6B1D2F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span class="font-semibold">{{ cart_item_count }}</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-[#E7DFD3] bg-[#FAF7F2] px-4 py-4 space-y-2 text-sm">
+      <a href="{% url 'storefront:shop' %}" class="block py-1.5 font-medium text-[#14213D]">Shop All</a>
+      {% for cat in nav_categories %}
+        <a href="{{ cat.get_absolute_url }}" class="block py-1.5 text-stone-700">{{ cat.name }}</a>
+      {% endfor %}
+      <a href="{% url 'storefront:about' %}" class="block py-1.5 text-stone-700">Our Story</a>
+      <a href="{% url 'storefront:contact' %}" class="block py-1.5 text-stone-700">Contact</a>
+      <a href="{% url 'orders:track' %}" class="block py-1.5 text-stone-700">Track Order</a>
+      {% if user.is_authenticated and user.is_dashboard_authorized %}
+        <a href="{% url 'dashboard:overview' %}" class="block py-1.5 font-semibold text-[#6B1D2F]">Owner Dashboard</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
+      {% for message in messages %}
+        <div class="rounded-md px-4 py-3 text-sm border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-900{% elif message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-900{% else %}bg-[#F5EFE6] border-[#C5A059]/40 text-[#14213D]{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#14213D] text-[#FAF7F2] mt-20 border-t-2 border-[#C5A059]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div class="md:col-span-2 space-y-4">
+        <div class="inline-block bg-[#FAF7F2] px-3 py-1.5 rounded">
+          <img src="{% static 'images/logo.svg' %}" alt="{{ site_settings.brand_name }}" class="h-9 w-auto">
+        </div>
+        <p class="text-sm text-stone-300 max-w-md leading-relaxed">{{ site_settings.tagline }}</p>
+        <p class="text-xs text-stone-400">{{ site_settings.address }}</p>
+      </div>
+      <div>
+        <h3 class="font-editorial text-lg text-[#E7D3A8] mb-3">Explore</h3>
+        <ul class="space-y-2 text-sm text-stone-300">
+          <li><a href="{% url 'storefront:shop' %}" class="hover:text-white">Shop Collection</a></li>
+          <li><a href="{% url 'storefront:about' %}" class="hover:text-white">About Shivani Arts</a></li>
+          <li><a href="{% url 'storefront:contact' %}" class="hover:text-white">Contact Us</a></li>
+          <li><a href="{% url 'orders:track' %}" class="hover:text-white">Track Your Order</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-editorial text-lg text-[#E7D3A8] mb-3">Concierge</h3>
+        <ul class="space-y-2 text-sm text-stone-300">
+          <li>{{ site_settings.support_email }}</li>
+          <li>{{ site_settings.support_phone }}</li>
+          {% if whatsapp_url %}
+            <li><a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="text-[#C5A059] hover:underline">Chat on WhatsApp &rarr;</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-5 px-4 text-center text-xs text-stone-400">
+      &copy; {% now "Y" %} {{ site_settings.brand_name }}. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  {% if whatsapp_url %}
+    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
+       class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-[#6B1D2F] text-[#FAF7F2] px-4 py-3 shadow-lg border border-[#C5A059] hover:bg-[#541524] transition-all text-xs font-semibold tracking-wide">
+      <span>WhatsApp</span>
+    </a>
+  {% endif %}
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

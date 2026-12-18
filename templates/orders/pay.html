@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Complete Payment — {{ order.order_number }} | Shivani Arts{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-14">
+  <div class="bg-white border border-[#E7DFD3] rounded-2xl p-8 shadow-sm space-y-6">
+    <div class="text-center border-b border-[#E7DFD3] pb-5">
+      <p class="text-xs uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Order {{ order.order_number }}</p>
+      <h1 class="font-editorial text-4xl text-[#14213D] mt-1">Complete Your Payment</h1>
+      <p class="text-2xl font-semibold text-[#6B1D2F] mt-2">{{ order.total_amount|inr }}</p>
+    </div>
+
+    {% if order.payment_status == "FAILED" %}
+      <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-900">
+        Your previous payment attempt was not completed. Please click below to retry securely with Razorpay.
+      </div>
+    {% endif %}
+
+    {% if payment_error %}
+      <div class="p-4 rounded-lg bg-red-50 border border-red-200 text-sm text-red-900">
+        {{ payment_error }}
+      </div>
+    {% elif payment %}
+      <form id="razorpay-callback-form" method="post" action="{% url 'payments:razorpay_callback' %}">
+        {% csrf_token %}
+        <input type="hidden" name="order_number" value="{{ order.order_number }}">
+        <input type="hidden" name="razorpay_order_id" id="rzp_order_id" value="{{ payment.razorpay_order_id }}">
+        <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+        <input type="hidden" name="razorpay_signature" id="rzp_signature">
+      </form>
+
+      <button id="rzp-pay-btn" type="button" class="w-full py-3.5 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-semibold text-sm tracking-wide hover:bg-[#541524] transition-colors">
+        Pay {{ order.total_amount|inr }} via Razorpay
+      </button>
+      <p class="text-xs text-stone-500 text-center">Supports UPI, Credit/Debit Cards, Netbanking &amp; Wallets.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if payment %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  const options = {
+    key: "{{ razorpay_key_id }}",
+    amount: "{{ amount_paise }}",
+    currency: "INR",
+    name: "{{ site_settings.brand_name|escapejs }}",
+    description: "Order {{ order.order_number }}",
+    order_id: "{{ payment.razorpay_order_id }}",
+    prefill: {
+      name: "{{ order.customer_name|escapejs }}",
+      email: "{{ order.customer_email|escapejs }}",
+      contact: "{{ order.customer_phone|escapejs }}"
+    },
+    theme: { color: "#6B1D2F" },
+    handler: function (response) {
+      document.getElementById("rzp_order_id").value = response.razorpay_order_id;
+      document.getElementById("rzp_payment_id").value = response.razorpay_payment_id;
+      document.getElementById("rzp_signature").value = response.razorpay_signature;
+      document.getElementById("razorpay-callback-form").submit();
+    }
+  };
+  const rzp = new Razorpay(options);
+  rzp.on("payment.failed", function (resp) {
+    fetch("{% url 'payments:razorpay_failure' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}"
+      },
+      body: JSON.stringify({
+        razorpay_order_id: "{{ payment.razorpay_order_id }}",
+        code: resp.error && resp.error.code ? resp.error.code : "FAILED",
+        description: resp.error && resp.error.description ? resp.error.description : "Payment failed"
+      })
+    }).finally(() => window.location.reload());
+  });
+  document.getElementById("rzp-pay-btn").onclick = function (e) {
+    rzp.open();
+    e.preventDefault();
+  };
+</script>
+{% endif %}
+{% endblock %}

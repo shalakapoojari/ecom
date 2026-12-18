@@ -1,0 +1,1 @@
+Hello {{ order.customer_name }}, a refund for order {{ order.order_number }} (INR {{ order.total_amount }}) has been initiated.

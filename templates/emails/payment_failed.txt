@@ -1,0 +1,1 @@
+Hello {{ order.customer_name }}, your payment for order {{ order.order_number }} was not completed. Retry payment here: {{ site_url }}/orders/{{ order.order_number }}/pay/?token={{ order.access_token }}

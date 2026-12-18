@@ -1,0 +1,12 @@
+{% extends "emails/base_email.html" %}
+{% block content %}
+<h2 style="color:#6B1D2F;margin-top:0;">Your Shivani Arts Bag Awaits</h2>
+<p>Hello {{ user.first_name|default:user.username }},</p>
+<p>You left these curated pieces in your shopping bag:</p>
+<ul style="padding-left:18px;">
+  {% for item in items %}
+    <li style="margin-bottom:6px;">{{ item.variant.product.name }} ({{ item.variant.name }}) &times; {{ item.quantity }} &mdash; ₹{{ item.line_total }}</li>
+  {% endfor %}
+</ul>
+<p><a href="{{ site_url }}/cart/" style="display:inline-block;background-color:#6B1D2F;color:#FAF7F2;padding:10px 22px;text-decoration:none;border-radius:4px;">Return to Your Bag</a></p>
+{% endblock %}

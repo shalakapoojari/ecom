@@ -1,0 +1,6 @@
+Hello {{ user.first_name|default:user.username }},
+
+New Arrival at Shivani Arts: {{ product.name }} ({{ product.category.name }})
+Starting at INR {{ product.display_price }}
+
+View piece: {{ site_url }}{{ product.get_absolute_url }}

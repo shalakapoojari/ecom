@@ -1,0 +1,33 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_heading %}{% if category %}Edit Category{% else %}New Category{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="max-w-2xl bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-4">
+  {% csrf_token %}
+  {% for field in form %}
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+    </div>
+  {% endfor %}
+
+  {% if all_attributes %}
+    <div class="pt-3 border-t border-[#E7DFD3]">
+      <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Linked Product Attributes</label>
+      <div class="grid grid-cols-2 gap-2 text-sm">
+        {% for attr in all_attributes %}
+          <label class="inline-flex items-center gap-2">
+            <input type="checkbox" name="attributes" value="{{ attr.id }}" {% if attr.id in selected_attr_ids %}checked{% endif %}>
+            <span>{{ attr.name }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit" class="px-6 py-2.5 rounded-md bg-[#6B1D2F] text-white text-sm font-semibold">Save Category</button>
+    <a href="{% url 'dashboard:category_list' %}" class="px-4 py-2.5 rounded-md border border-stone-300 text-sm">Cancel</a>
+  </div>
+</form>
+{% endblock %}

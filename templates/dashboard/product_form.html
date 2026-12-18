@@ -1,0 +1,160 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load core_tags %}
+{% block page_heading %}{% if is_create %}New Product{% else %}Edit: {{ product.name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="space-y-8 max-w-5xl">
+  <!-- Product Core Details + Dynamic Category Attributes -->
+  <form method="post" enctype="multipart/form-data" class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-5">
+    {% csrf_token %}
+    <h2 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2">Product Details</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for field in form %}
+        <div class="{% if field.name in 'description meta_description collections' %}md:col-span-2{% endif %}">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      {% if is_create %}
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">Product Images (select multiple)</label>
+          <input type="file" name="images" multiple accept="image/*" class="text-sm">
+        </div>
+      {% endif %}
+    </div>
+
+    {% if not is_create and attr_rows %}
+      <h3 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2 pt-4">Category Attributes ({{ product.category.name }})</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for row in attr_rows %}
+          {% with attr=row.definition cur=row.current %}
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">
+              {{ attr.name }}{% if attr.unit %} ({{ attr.unit }}){% endif %}
+            </label>
+            {% if attr.data_type == "SELECT" %}
+              <select name="attr_{{ attr.id }}" class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+                <option value="">-- Select --</option>
+                {% for opt in attr.options.all %}
+                  <option value="{{ opt.id }}" {% if cur and cur.selected_option_id == opt.id %}selected{% endif %}>{{ opt.value }}</option>
+                {% endfor %}
+              </select>
+            {% elif attr.data_type == "BOOLEAN" %}
+              <select name="attr_{{ attr.id }}" class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+                <option value="">--</option>
+                <option value="true" {% if cur and cur.value_boolean is True %}selected{% endif %}>Yes</option>
+                <option value="false" {% if cur and cur.value_boolean is False %}selected{% endif %}>No</option>
+              </select>
+            {% elif attr.data_type == "NUMBER" %}
+              <input type="number" step="0.01" name="attr_{{ attr.id }}" value="{{ cur.value_number|default:'' }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm">
+            {% else %}
+              <input type="text" name="attr_{{ attr.id }}" value="{{ cur.value_text|default:'' }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm">
+            {% endif %}
+          </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <button type="submit" class="px-6 py-2.5 rounded-md bg-[#6B1D2F] text-white text-sm font-semibold hover:bg-[#541524]">Save Product</button>
+      <a href="{% url 'dashboard:product_list' %}" class="px-4 py-2.5 rounded-md border border-stone-300 text-sm">Back</a>
+    </div>
+  </form>
+
+  {% if not is_create %}
+    <div class="bg-white border border-[#E7DFD3] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h3 class="font-semibold text-[#14213D] text-sm">Announce New Arrival via Email</h3>
+        <p class="text-xs text-stone-500">Send an email announcement for this product to all opted-in customers.</p>
+      </div>
+      <form method="post" action="{% url 'dashboard:product_notify_subscribers' product.id %}">
+        {% csrf_token %}
+        <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold hover:bg-[#6B1D2F]">Notify Subscribers</button>
+      </form>
+    </div>
+  {% endif %}
+
+  {% if not is_create %}
+    <!-- Variants & Stock -->
+    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-5">
+      <h2 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2">Variants, Pricing &amp; Stock</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-stone-500 border-b border-[#E7DFD3]">
+            <tr><th class="py-2">SKU</th><th class="py-2">Variant</th><th class="py-2">Price</th><th class="py-2">Stock</th><th class="py-2 text-right">Actions</th></tr>
+          </thead>
+          <tbody class="divide-y divide-[#E7DFD3]">
+            {% for v in variants %}
+              <tr>
+                <td class="py-2.5 font-mono text-xs">{{ v.sku }}</td>
+                <td class="py-2.5">{{ v.name }} {% if v.is_archived %}<span class="text-xs text-stone-400">(Archived)</span>{% endif %}</td>
+                <td class="py-2.5">{{ v.price|inr }}</td>
+                <td class="py-2.5">
+                  <form method="post" action="{% url 'dashboard:variant_stock_update' v.id %}" class="flex items-center gap-2">
+                    {% csrf_token %}
+                    <input type="number" name="stock_quantity" value="{{ v.stock_quantity }}" min="0" class="w-20 rounded border border-stone-300 px-2 py-1 text-xs">
+                    <button type="submit" class="px-2.5 py-1 rounded bg-[#14213D] text-white text-xs">Update</button>
+                  </form>
+                </td>
+                <td class="py-2.5 text-right">
+                  <form method="post" action="{% url 'dashboard:variant_archive_toggle' v.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-xs text-stone-500 hover:text-stone-900">{% if v.is_archived %}Restore{% else %}Archive{% endif %}</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="py-4 text-stone-500 text-sm">No variants yet. Add at least one variant below so customers can purchase this product.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <form method="post" action="{% url 'dashboard:variant_add' product.id %}" class="pt-4 border-t border-[#E7DFD3] grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {% csrf_token %}
+        {% for field in variant_form %}
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-stone-600 mb-1">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+        <div class="sm:col-span-3">
+          <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold hover:bg-[#6B1D2F]">+ Add Variant</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Multiple Image Upload -->
+    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-5">
+      <h2 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2">Product Images</h2>
+      <form method="post" action="{% url 'dashboard:product_images_upload' product.id %}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+        {% csrf_token %}
+        <input type="file" name="images" multiple accept="image/*" required class="text-sm">
+        <button type="submit" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-xs font-semibold">Upload Images</button>
+      </form>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {% for img in images %}
+          <div class="border border-[#E7DFD3] rounded-lg overflow-hidden bg-[#FAF7F2]">
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" class="w-full h-36 object-cover">
+            <div class="p-2 flex items-center justify-between text-xs">
+              {% if img.is_primary %}
+                <span class="font-semibold text-emerald-700">Primary</span>
+              {% else %}
+                <form method="post" action="{% url 'dashboard:product_image_set_primary' img.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="text-[#14213D] hover:underline">Set Primary</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{% url 'dashboard:product_image_delete' img.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-red-700 hover:underline">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

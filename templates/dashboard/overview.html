@@ -1,0 +1,70 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load core_tags %}
+{% block page_heading %}Business Overview{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
+    <p class="text-xs uppercase tracking-wider text-stone-500">Total Revenue (Paid)</p>
+    <p class="text-2xl font-bold text-[#6B1D2F] mt-1">{{ total_revenue|inr }}</p>
+  </div>
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
+    <p class="text-xs uppercase tracking-wider text-stone-500">Total Orders</p>
+    <p class="text-2xl font-bold text-[#14213D] mt-1">{{ total_orders }}</p>
+  </div>
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
+    <p class="text-xs uppercase tracking-wider text-stone-500">Awaiting Fulfillment</p>
+    <p class="text-2xl font-bold text-amber-700 mt-1">{{ pending_fulfillment }}</p>
+  </div>
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
+    <p class="text-xs uppercase tracking-wider text-stone-500">Active Products</p>
+    <p class="text-2xl font-bold text-[#14213D] mt-1">{{ active_products }}</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-[#14213D]">Recent Orders</h2>
+      <a href="{% url 'dashboard:order_list' %}" class="text-xs text-[#6B1D2F] font-semibold hover:underline">View All</a>
+    </div>
+    <div class="divide-y divide-[#E7DFD3] text-sm">
+      {% for o in recent_orders %}
+        <div class="py-2.5 flex items-center justify-between">
+          <div>
+            <a href="{% url 'dashboard:order_detail' o.order_number %}" class="font-semibold text-[#14213D] hover:text-[#6B1D2F]">{{ o.order_number }}</a>
+            <p class="text-xs text-stone-500">{{ o.customer_name }} &middot; {{ o.get_payment_status_display }}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-semibold">{{ o.total_amount|inr }}</p>
+            <p class="text-xs text-stone-500">{{ o.get_status_display }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-stone-500 text-sm">No orders yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-[#14213D]">Low Stock Alerts</h2>
+      <a href="{% url 'dashboard:product_list' %}" class="text-xs text-[#6B1D2F] font-semibold hover:underline">Manage Inventory</a>
+    </div>
+    <div class="divide-y divide-[#E7DFD3] text-sm">
+      {% for v in low_stock_variants %}
+        <div class="py-2.5 flex items-center justify-between">
+          <div>
+            <a href="{% url 'dashboard:product_edit' v.product_id %}" class="font-medium text-[#14213D] hover:text-[#6B1D2F]">{{ v.product.name }} ({{ v.name }})</a>
+            <p class="text-xs text-stone-500">SKU: {{ v.sku }}</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {% if v.stock_quantity == 0 %}bg-red-100 text-red-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+            {{ v.stock_quantity }} left
+          </span>
+        </div>
+      {% empty %}
+        <p class="text-stone-500 text-sm">All active variants are well stocked.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block content %}
+
+<!-- Hero Banners -->
+{% if banners %}
+  {% with hero=banners.first %}
+  <section class="relative bg-[#14213D] text-[#FAF7F2] overflow-hidden">
+    {% if hero.image %}
+      <img src="{{ hero.image.url }}" alt="{{ hero.title }}" class="w-full h-[460px] md:h-[560px] object-cover opacity-55">
+    {% else %}
+      <div class="w-full h-[420px] md:h-[500px] bg-gradient-to-br from-[#6B1D2F] via-[#3A192D] to-[#14213D]"></div>
+    {% endif %}
+    <div class="absolute inset-0 flex items-center">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="max-w-2xl space-y-5">
+          <span class="inline-block text-xs uppercase tracking-[0.25em] text-[#C5A059] font-semibold">Curated Elegance</span>
+          <h1 class="font-editorial text-4xl sm:text-6xl font-semibold leading-tight">{{ hero.title }}</h1>
+          {% if hero.subtitle %}
+            <p class="text-base sm:text-lg text-stone-200 leading-relaxed">{{ hero.subtitle }}</p>
+          {% endif %}
+          {% if hero.cta_url %}
+            <div class="pt-2">
+              <a href="{{ hero.cta_url }}" class="inline-block px-7 py-3.5 rounded-md bg-[#FAF7F2] text-[#14213D] font-semibold text-sm tracking-wide hover:bg-[#C5A059] hover:text-[#14213D] transition-colors">
+                {{ hero.cta_text|default:"Explore Collection" }}
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endwith %}
+{% else %}
+  <section class="bg-gradient-to-br from-[#6B1D2F] via-[#3A192D] to-[#14213D] text-[#FAF7F2] py-24 px-4">
+    <div class="max-w-4xl mx-auto text-center space-y-5">
+      <span class="text-xs uppercase tracking-[0.3em] text-[#C5A059]">Shivani Arts</span>
+      <h1 class="font-editorial text-5xl sm:text-6xl font-semibold">Timeless Craft, Modern Grace</h1>
+      <p class="text-stone-200 text-base sm:text-lg max-w-2xl mx-auto">{{ site_settings.tagline }}</p>
+      <div class="pt-3">
+        <a href="{% url 'storefront:shop' %}" class="inline-block px-8 py-3.5 rounded-md bg-[#FAF7F2] text-[#14213D] font-semibold text-sm hover:bg-[#C5A059] transition-colors">Shop Collection</a>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+<!-- Dynamic Owner-Configured Sections -->
+{% for item in resolved_sections %}
+  {% with sec=item.section %}
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    {% if sec.section_type == "BRAND_STORY" %}
+      <div class="bg-white border border-[#E7DFD3] rounded-2xl p-8 md:p-14 text-center max-w-4xl mx-auto shadow-sm">
+        <span class="text-xs uppercase tracking-[0.25em] text-[#C5A059] font-semibold">Our Heritage</span>
+        <h2 class="font-editorial text-3xl sm:text-4xl text-[#14213D] mt-2">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="text-sm text-[#6B1D2F] mt-1 font-medium">{{ sec.subtitle }}</p>{% endif %}
+        {% if sec.content %}<p class="mt-5 text-stone-600 leading-relaxed max-w-2xl mx-auto">{{ sec.content }}</p>{% endif %}
+        {% if sec.cta_url %}
+          <a href="{{ sec.cta_url }}" class="inline-block mt-6 text-sm font-semibold text-[#6B1D2F] border-b border-[#C5A059] pb-0.5 hover:text-[#14213D]">{{ sec.cta_text|default:"Read Our Story" }}</a>
+        {% endif %}
+      </div>
+
+    {% elif sec.section_type == "PROMO_BANNER" %}
+      <div class="rounded-2xl overflow-hidden bg-[#6B1D2F] text-[#FAF7F2] grid grid-cols-1 md:grid-cols-2 items-center">
+        <div class="p-8 md:p-14 space-y-4">
+          <h2 class="font-editorial text-3xl sm:text-4xl">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="text-stone-200">{{ sec.subtitle }}</p>{% endif %}
+          {% if sec.content %}<p class="text-sm text-stone-200/90">{{ sec.content }}</p>{% endif %}
+          {% if sec.cta_url %}
+            <a href="{{ sec.cta_url }}" class="inline-block mt-2 px-6 py-3 rounded-md bg-[#FAF7F2] text-[#14213D] text-sm font-semibold hover:bg-[#C5A059] transition-colors">{{ sec.cta_text|default:"Shop Now" }}</a>
+          {% endif %}
+        </div>
+        {% if sec.promo_image %}
+          <img src="{{ sec.promo_image.url }}" alt="{{ sec.title }}" class="w-full h-72 md:h-96 object-cover">
+        {% endif %}
+      </div>
+
+    {% elif sec.section_type == "FEATURED_CATEGORIES" and item.categories %}
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <h2 class="font-editorial text-3xl sm:text-4xl text-[#14213D]">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="text-sm text-stone-600 mt-1">{{ sec.subtitle }}</p>{% endif %}
+        </div>
+        <a href="{% url 'storefront:shop' %}" class="text-sm font-semibold text-[#6B1D2F] hover:underline">View All &rarr;</a>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {% for cat in item.categories %}
+          <a href="{{ cat.get_absolute_url }}" class="group block bg-white rounded-xl border border-[#E7DFD3] overflow-hidden hover:shadow-md transition-shadow">
+            <div class="aspect-[4/3] bg-[#F5EFE6] overflow-hidden">
+              {% if cat.image %}
+                <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              {% else %}
+                <div class="w-full h-full flex items-center justify-center font-editorial text-2xl text-[#6B1D2F]">{{ cat.name }}</div>
+              {% endif %}
+            </div>
+            <div class="p-4 text-center">
+              <h3 class="font-editorial text-xl text-[#14213D] group-hover:text-[#6B1D2F]">{{ cat.name }}</h3>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+    {% elif item.products %}
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <h2 class="font-editorial text-3xl sm:text-4xl text-[#14213D]">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="text-sm text-stone-600 mt-1">{{ sec.subtitle }}</p>{% endif %}
+        </div>
+        <a href="{{ sec.cta_url|default:'/shop/' }}" class="text-sm font-semibold text-[#6B1D2F] hover:underline">{{ sec.cta_text|default:"Explore All" }} &rarr;</a>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {% for product in item.products %}
+          {% include "partials/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+  {% endwith %}
+{% endfor %}
+
+{% endblock %}

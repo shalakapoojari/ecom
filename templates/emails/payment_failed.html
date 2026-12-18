@@ -1,0 +1,6 @@
+{% extends "emails/base_email.html" %}
+{% block content %}
+<h2 style="color:#6B1D2F;margin-top:0;">Payment Incomplete — {{ order.order_number }}</h2>
+<p>Hello {{ order.customer_name }}, your payment for order <strong>{{ order.order_number }}</strong> could not be completed.</p>
+<p><a href="{{ site_url }}/orders/{{ order.order_number }}/pay/?token={{ order.access_token }}" style="display:inline-block;background-color:#6B1D2F;color:#FAF7F2;padding:10px 20px;text-decoration:none;border-radius:4px;">Retry Payment</a></p>
+{% endblock %}

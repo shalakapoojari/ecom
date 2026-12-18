@@ -1,0 +1,66 @@
+{% load static core_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Owner Dashboard | Shivani Arts{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#FAF7F2] text-[#1F2421] flex">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-[#14213D] text-[#FAF7F2] hidden md:flex flex-col shrink-0">
+    <div class="p-6 border-b border-white/10">
+      <a href="{% url 'dashboard:overview' %}" class="block">
+        <span class="font-serif text-xl tracking-widest text-[#E7D3A8]">SHIVANI ARTS</span>
+        <span class="block text-[10px] uppercase tracking-[0.2em] text-stone-400 mt-0.5">Owner Studio</span>
+      </a>
+    </div>
+    <nav class="flex-1 p-4 space-y-1 text-sm">
+      <a href="{% url 'dashboard:overview' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Overview</a>
+      <a href="{% url 'dashboard:order_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Orders &amp; Shipping</a>
+      <a href="{% url 'dashboard:product_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Products &amp; Stock</a>
+      <a href="{% url 'dashboard:category_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Categories</a>
+      <a href="{% url 'dashboard:collection_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Collections</a>
+      <a href="{% url 'dashboard:attribute_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Product Attributes</a>
+      <a href="{% url 'dashboard:homepage_builder' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Homepage Builder</a>
+      <a href="{% url 'dashboard:page_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Pages &amp; Inquiries</a>
+      <a href="{% url 'dashboard:notification_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Email Logs</a>
+      <a href="{% url 'dashboard:site_settings' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Store Settings</a>
+    </nav>
+    <div class="p-4 border-t border-white/10 text-xs space-y-2">
+      <a href="{% url 'storefront:home' %}" class="block text-[#C5A059] hover:underline">&larr; View Storefront</a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="text-stone-400 hover:text-white">Sign Out</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="bg-white border-b border-[#E7DFD3] px-6 py-4 flex items-center justify-between">
+      <h1 class="text-lg font-semibold text-[#14213D]">{% block page_heading %}Dashboard{% endblock %}</h1>
+      <div class="flex items-center gap-4 text-xs text-stone-600">
+        <span>Signed in as <strong>{{ user.username }}</strong></span>
+        <a href="{% url 'storefront:home' %}" class="md:hidden text-[#6B1D2F] font-semibold">Storefront</a>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="px-6 pt-4 space-y-2">
+        {% for message in messages %}
+          <div class="rounded-md px-4 py-2.5 text-sm border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-900{% elif message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-900{% else %}bg-[#F5EFE6] border-[#C5A059]/40 text-[#14213D]{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="p-6 flex-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Hello {{ user.first_name|default:user.username }},
+
+You left items in your Shivani Arts shopping bag:
+{% for item in items %}- {{ item.variant.product.name }} ({{ item.variant.name }}) x {{ item.quantity }}
+{% endfor %}
+
+Complete your order: {{ site_url }}/cart/

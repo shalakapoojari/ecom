@@ -1,0 +1,66 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load core_tags %}
+{% block page_heading %}Products &amp; Inventory{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <form method="get" class="flex flex-wrap items-center gap-2">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search name or SKU..." class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+    <select name="category" class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.full_path_name }}</option>
+      {% endfor %}
+    </select>
+    <label class="inline-flex items-center gap-1.5 text-sm px-2">
+      <input type="checkbox" name="archived" value="1" {% if show_archived %}checked{% endif %}> Archived
+    </label>
+    <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-sm">Filter</button>
+  </form>
+  <a href="{% url 'dashboard:product_create' %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-sm font-semibold hover:bg-[#541524]">+ New Product</a>
+</div>
+
+<div class="bg-white border border-[#E7DFD3] rounded-xl overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="bg-[#FAF7F2] text-xs uppercase text-stone-600 border-b border-[#E7DFD3]">
+      <tr>
+        <th class="px-4 py-3">Product</th>
+        <th class="px-4 py-3">Category</th>
+        <th class="px-4 py-3">Base Price</th>
+        <th class="px-4 py-3">Total Stock</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-[#E7DFD3]">
+      {% for p in page_obj %}
+        <tr>
+          <td class="px-4 py-3 font-medium text-[#14213D]">{{ p.name }}</td>
+          <td class="px-4 py-3 text-stone-600">{{ p.category.name }}</td>
+          <td class="px-4 py-3">{{ p.display_price|inr }}</td>
+          <td class="px-4 py-3">{{ p.total_stock }}</td>
+          <td class="px-4 py-3">
+            {% if p.is_archived %}
+              <span class="px-2 py-0.5 rounded bg-stone-200 text-stone-700 text-xs">Archived</span>
+            {% elif p.is_active %}
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs">Active</span>
+            {% else %}
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs">Draft</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-right space-x-2">
+            <a href="{% url 'dashboard:product_edit' p.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
+            <form method="post" action="{% url 'dashboard:product_archive_toggle' p.id %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-xs text-stone-500 hover:text-stone-900">
+                {% if p.is_archived %}Restore{% else %}Archive{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="px-4 py-8 text-center text-stone-500">No products found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

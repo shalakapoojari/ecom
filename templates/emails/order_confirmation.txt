@@ -1,0 +1,13 @@
+Thank you for your order, {{ order.customer_name }}!
+
+Order Number: {{ order.order_number }}
+Total Paid: INR {{ order.total_amount }}
+
+Items:
+{% for item in order.items.all %}- {{ item.product_name }} ({{ item.variant_name }}) x {{ item.quantity }}: INR {{ item.line_total }}
+{% endfor %}
+
+Shipping Address:
+{{ order.full_shipping_address }}
+
+View your order: {{ site_url }}/orders/{{ order.order_number }}/confirmation/?token={{ order.access_token }}

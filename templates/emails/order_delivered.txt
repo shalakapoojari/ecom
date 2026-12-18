@@ -1,0 +1,1 @@
+Hello {{ order.customer_name }}, your order {{ order.order_number }} has been delivered. Thank you for shopping with Shivani Arts!
