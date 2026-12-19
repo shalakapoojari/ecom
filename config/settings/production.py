@@ -34,9 +34,36 @@ CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
-SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
+
+# Optional Sentry Error & Performance Monitoring
+SENTRY_DSN = env("SENTRY_DSN", default="")
+SENTRY_TRACES_SAMPLE_RATE = env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.1)
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.django import DjangoIntegration
+
+        def _scrub_sentry_pii(event, hint):
+            request = event.get("request", {})
+            if isinstance(request, dict) and "data" in request and isinstance(request["data"], dict):
+                for key in ("password", "otp_code", "razorpay_signature", "csrfmiddlewaretoken"):
+                    if key in request["data"]:
+                        request["data"][key] = "[Filtered]"
+            return event
+
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            integrations=[DjangoIntegration()],
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+            send_default_pii=False,
+            before_send=_scrub_sentry_pii,
+            release=env("APP_RELEASE", default="shivaniarts@1.0.0"),
+        )
+    except ImportError:
+        pass
 
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
 

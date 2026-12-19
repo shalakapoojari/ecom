@@ -19,6 +19,8 @@ class NotificationLog(TimeStampedModel):
         PAYMENT_FAILED = "PAYMENT_FAILED", "Payment Failed"
         NEW_PRODUCT = "NEW_PRODUCT", "New Product Launch"
         ABANDONED_CART = "ABANDONED_CART", "Abandoned Cart Reminder"
+        PASSWORD_RESET = "PASSWORD_RESET", "Password Reset"
+        OWNER_ALERT = "OWNER_ALERT", "Owner Alert"
         CONTACT_INQUIRY = "CONTACT_INQUIRY", "Contact Inquiry"
 
     class Status(models.TextChoices):
@@ -43,6 +45,7 @@ class NotificationLog(TimeStampedModel):
     max_retries = models.PositiveSmallIntegerField(default=3)
     last_error = models.TextField(blank=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    idempotency_key = models.CharField(max_length=160, null=True, blank=True, unique=True)
 
     class Meta:
         ordering = ["-created_at"]

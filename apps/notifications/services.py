@@ -1,27 +1,51 @@
-"""Transactional email rendering, logging, and retry handling."""
+"""Transactional & marketing email rendering, deduplication, OTP redaction, and retry handling."""
 
 import logging
 from datetime import timedelta
 from django.conf import settings
+from django.core import signing
 from django.core.mail import EmailMultiAlternatives
+from django.db import IntegrityError
 from django.template.loader import render_to_string
 from django.utils import timezone
 from apps.notifications.models import NotificationLog
 
 logger = logging.getLogger(__name__)
 
+UNSUBSCRIBE_SALT = "shivaniarts-email-unsubscribe"
 
-def dispatch_notification(log: NotificationLog) -> bool:
+
+def make_unsubscribe_token(user_id: int) -> str:
+    return signing.dumps({"uid": user_id}, salt=UNSUBSCRIBE_SALT)
+
+
+def verify_unsubscribe_token(token: str) -> int | None:
+    try:
+        data = signing.loads(token, salt=UNSUBSCRIBE_SALT, max_age=60 * 60 * 24 * 90)
+        return int(data["uid"])
+    except Exception:
+        return None
+
+
+def dispatch_notification(
+    log: NotificationLog,
+    extra_headers: dict | None = None,
+    override_body_text: str | None = None,
+    override_body_html: str | None = None,
+) -> bool:
     """Attempt to send a logged notification via Django SMTP backend."""
     try:
+        body_text = override_body_text if override_body_text is not None else log.body_text
+        body_html = override_body_html if override_body_html is not None else log.body_html
         msg = EmailMultiAlternatives(
             subject=log.subject,
-            body=log.body_text,
+            body=body_text,
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[log.recipient_email],
+            headers=extra_headers or {},
         )
-        if log.body_html:
-            msg.attach_alternative(log.body_html, "text/html")
+        if body_html:
+            msg.attach_alternative(body_html, "text/html")
         msg.send(fail_silently=False)
         log.status = NotificationLog.Status.SENT
         log.sent_at = timezone.now()
@@ -44,7 +68,13 @@ def _create_and_send_email(
     base_tpl: str,
     context: dict,
     order=None,
-) -> NotificationLog:
+    idempotency_key: str | None = None,
+    redact_stored_body: bool = False,
+    extra_headers: dict | None = None,
+) -> NotificationLog | None:
+    if idempotency_key and NotificationLog.objects.filter(idempotency_key=idempotency_key).exists():
+        return None
+
     full_context = {
         "site_url": settings.SITE_URL.rstrip("/"),
         **context,
@@ -52,31 +82,50 @@ def _create_and_send_email(
     body_text = render_to_string(f"{base_tpl}.txt", full_context)
     body_html = render_to_string(f"{base_tpl}.html", full_context)
 
-    log = NotificationLog.objects.create(
-        recipient_email=recipient_email,
-        event_type=event_type,
-        order=order,
-        subject=subject,
-        body_text=body_text,
-        body_html=body_html,
-        status=NotificationLog.Status.PENDING,
+    stored_text = "[OTP redacted]" if redact_stored_body else body_text
+    stored_html = "[OTP redacted]" if redact_stored_body else body_html
+
+    try:
+        log = NotificationLog.objects.create(
+            recipient_email=recipient_email,
+            event_type=event_type,
+            order=order,
+            subject=subject,
+            body_text=stored_text,
+            body_html=stored_html,
+            status=NotificationLog.Status.PENDING,
+            idempotency_key=idempotency_key,
+        )
+    except IntegrityError:
+        return None
+
+    dispatch_notification(
+        log,
+        extra_headers=extra_headers,
+        override_body_text=body_text if redact_stored_body else None,
+        override_body_html=body_html if redact_stored_body else None,
     )
-    dispatch_notification(log)
     return log
 
 
-def send_otp_email(user, otp_code: str) -> NotificationLog:
-    """Send 6-digit login verification OTP to user's email."""
+def send_otp_email(user, otp_code: str, purpose: str = "Sign-In") -> NotificationLog | None:
+    """Send 6-digit verification OTP to user's email without storing raw OTP in NotificationLog."""
     return _create_and_send_email(
         recipient_email=user.email,
         event_type=NotificationLog.EventType.OTP_LOGIN,
-        subject="Your Shivani Arts Sign-In Verification Code",
+        subject=f"Your Shivani Arts {purpose} Verification Code",
         base_tpl="emails/otp_login",
-        context={"user": user, "otp_code": otp_code},
+        context={"user": user, "otp_code": otp_code, "purpose": purpose},
+        redact_stored_body=True,
     )
 
 
-def send_order_notification(order, event_type: str, extra_context: dict | None = None) -> NotificationLog:
+def send_order_notification(
+    order,
+    event_type: str,
+    extra_context: dict | None = None,
+    idempotency_key: str | None = None,
+) -> NotificationLog | None:
     """Render, log, and send an order-related transactional email."""
     template_map = {
         NotificationLog.EventType.ORDER_PLACED: (
@@ -121,7 +170,32 @@ def send_order_notification(order, event_type: str, extra_context: dict | None =
         base_tpl=base_tpl,
         context={"order": order, **(extra_context or {})},
         order=order,
+        idempotency_key=idempotency_key,
     )
+
+
+def send_owner_alert(subject: str, message: str, order=None, idempotency_key: str | None = None) -> NotificationLog | None:
+    """Send operational/security alert to OWNER_NOTIFICATION_EMAIL."""
+    owner_email = getattr(settings, "OWNER_NOTIFICATION_EMAIL", "")
+    if not owner_email:
+        return None
+    if idempotency_key and NotificationLog.objects.filter(idempotency_key=idempotency_key).exists():
+        return None
+    try:
+        log = NotificationLog.objects.create(
+            recipient_email=owner_email,
+            event_type=NotificationLog.EventType.OWNER_ALERT,
+            order=order,
+            subject=f"[Shivani Arts Alert] {subject}"[:255],
+            body_text=message,
+            body_html="",
+            status=NotificationLog.Status.PENDING,
+            idempotency_key=idempotency_key,
+        )
+    except IntegrityError:
+        return None
+    dispatch_notification(log)
+    return log
 
 
 def notify_subscribers_new_product(product) -> int:
@@ -135,16 +209,20 @@ def notify_subscribers_new_product(product) -> int:
         email_opt_in=True,
     ).exclude(email="")
 
+    site_url = settings.SITE_URL.rstrip("/")
     sent_count = 0
     for user in recipients:
+        token = make_unsubscribe_token(user.id)
+        unsub_url = f"{site_url}/accounts/unsubscribe/{token}/"
         log = _create_and_send_email(
             recipient_email=user.email,
             event_type=NotificationLog.EventType.NEW_PRODUCT,
             subject=f"New Arrival: {product.name} | Shivani Arts",
             base_tpl="emails/new_product",
-            context={"user": user, "product": product},
+            context={"user": user, "product": product, "unsubscribe_url": unsub_url},
+            extra_headers={"List-Unsubscribe": f"<{unsub_url}>"},
         )
-        if log.status == NotificationLog.Status.SENT:
+        if log and log.status == NotificationLog.Status.SENT:
             sent_count += 1
     return sent_count
 
@@ -168,21 +246,25 @@ def send_abandoned_cart_reminders(hours_threshold: int = 2) -> int:
         .distinct()
     )
 
+    site_url = settings.SITE_URL.rstrip("/")
     sent_count = 0
     for cart in carts:
         items = list(cart.items.all())
         if not items or not cart.user.email:
             continue
+        token = make_unsubscribe_token(cart.user.id)
+        unsub_url = f"{site_url}/accounts/unsubscribe/{token}/"
         log = _create_and_send_email(
             recipient_email=cart.user.email,
             event_type=NotificationLog.EventType.ABANDONED_CART,
             subject="You Left Something Special in Your Bag | Shivani Arts",
             base_tpl="emails/abandoned_cart",
-            context={"user": cart.user, "cart": cart, "items": items},
+            context={"user": cart.user, "cart": cart, "items": items, "unsubscribe_url": unsub_url},
+            extra_headers={"List-Unsubscribe": f"<{unsub_url}>"},
         )
         cart.abandoned_reminder_sent_at = timezone.now()
         cart.save(update_fields=["abandoned_reminder_sent_at", "updated_at"])
-        if log.status == NotificationLog.Status.SENT:
+        if log and log.status == NotificationLog.Status.SENT:
             sent_count += 1
     return sent_count
 

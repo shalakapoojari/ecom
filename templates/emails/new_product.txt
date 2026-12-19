@@ -4,3 +4,4 @@ New Arrival at Shivani Arts: {{ product.name }} ({{ product.category.name }})
 Starting at INR {{ product.display_price }}
 
 View piece: {{ site_url }}{{ product.get_absolute_url }}
+{% if unsubscribe_url %}Unsubscribe: {{ unsubscribe_url }}{% endif %}

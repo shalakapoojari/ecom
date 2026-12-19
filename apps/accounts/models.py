@@ -23,8 +23,13 @@ class User(AbstractUser):
         db_index=True,
     )
     email_opt_in = models.BooleanField(
-        default=True,
-        help_text="Receive updates on new arrivals and cart reminders.",
+        default=False,
+        help_text="Explicitly opt in to new arrival and cart reminder emails.",
+    )
+    email_verified = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text="True once the user verifies their email address via OTP.",
     )
 
     class Meta:

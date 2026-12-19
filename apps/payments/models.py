@@ -1,6 +1,7 @@
 """Razorpay payment and idempotent webhook models."""
 
 from decimal import Decimal
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 from apps.core.models import TimeStampedModel
@@ -55,3 +56,36 @@ class WebhookEvent(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.event_type} [{self.event_id}]"
+
+
+class Refund(TimeStampedModel):
+    """Tracks full or partial Razorpay refunds for an order."""
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        PROCESSED = "PROCESSED", "Processed"
+        FAILED = "FAILED", "Failed"
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="refunds")
+    payment = models.ForeignKey(Payment, on_delete=models.CASCADE, related_name="refunds")
+    razorpay_refund_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+    reason = models.CharField(max_length=255, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    raw_response = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"Refund ₹{self.amount} for {self.order.order_number} ({self.status})"

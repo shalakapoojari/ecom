@@ -100,19 +100,40 @@
     </div>
 
     <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-4">
-      <h2 class="font-semibold text-[#14213D]">Update Statuses</h2>
-      <form method="post" class="space-y-3">
-        {% csrf_token %}
-        {% for field in status_form %}
-          <div>
-            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">{{ field.label }}</label>
-            {{ field }}
-          </div>
-        {% endfor %}
-        <button type="submit" class="w-full py-2.5 rounded-md bg-[#14213D] text-white text-sm font-semibold">Save Statuses</button>
-      </form>
+      <h2 class="font-semibold text-[#14213D]">Order Actions</h2>
+      <div class="text-xs space-y-1 text-stone-600 pb-2 border-b border-[#E7DFD3]">
+        <p>Status: <strong class="text-[#14213D]">{{ order.get_status_display }}</strong></p>
+        <p>Payment: <strong class="text-[#14213D]">{{ order.get_payment_status_display }}</strong></p>
+        <p>Fulfillment: <strong class="text-[#14213D]">{{ order.get_fulfillment_status_display }}</strong></p>
+      </div>
 
-      {% if order.status != "CANCELLED" %}
+      <div class="space-y-2">
+        {% if order.status == "CONFIRMED" %}
+          <form method="post" action="{% url 'dashboard:order_transition' order.order_number %}">
+            {% csrf_token %}<input type="hidden" name="action" value="mark_processing">
+            <button type="submit" class="w-full py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold">Mark Processing</button>
+          </form>
+        {% endif %}
+        {% if order.status == "SHIPPED" %}
+          <form method="post" action="{% url 'dashboard:order_transition' order.order_number %}">
+            {% csrf_token %}<input type="hidden" name="action" value="deliver">
+            <button type="submit" class="w-full py-2 rounded-md bg-emerald-700 text-white text-xs font-semibold">Mark Delivered</button>
+          </form>
+        {% endif %}
+      </div>
+
+      {% if order.payment_status in "PAID,PARTIALLY_REFUNDED" %}
+        <form method="post" action="{% url 'dashboard:order_refund' order.order_number %}" class="pt-3 border-t border-[#E7DFD3] space-y-2">
+          {% csrf_token %}
+          <h3 class="text-xs font-semibold uppercase text-stone-600">Issue Razorpay Refund</h3>
+          <input type="number" step="0.01" name="amount" placeholder="Full amount (or partial)" class="w-full rounded border border-stone-300 px-2.5 py-1.5 text-xs">
+          <input type="text" name="reason" placeholder="Reason for refund" class="w-full rounded border border-stone-300 px-2.5 py-1.5 text-xs">
+          <label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" name="restock" value="1"> Restock items</label>
+          <button type="submit" class="w-full py-2 rounded-md bg-amber-700 text-white text-xs font-semibold">Process Refund</button>
+        </form>
+      {% endif %}
+
+      {% if order.status in "AWAITING_PAYMENT,CONFIRMED,PROCESSING" %}
         <form method="post" action="{% url 'dashboard:order_cancel' order.order_number %}" class="pt-3 border-t border-[#E7DFD3]">
           {% csrf_token %}
           <button type="submit" class="w-full py-2 rounded-md border border-red-300 text-red-700 text-xs font-semibold hover:bg-red-50">
@@ -121,6 +142,21 @@
         </form>
       {% endif %}
     </div>
+
+    {% if order.events.exists %}
+      <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-3">
+        <h2 class="font-semibold text-[#14213D]">Audit Timeline</h2>
+        <ul class="space-y-2 text-xs border-l-2 border-[#C5A059] pl-3">
+          {% for ev in order.events.all %}
+            <li>
+              <p class="font-semibold text-[#14213D]">{{ ev.event_type }}</p>
+              <p class="text-stone-600">{{ ev.message }}</p>
+              <p class="text-[10px] text-stone-400">{{ ev.created_at|date:"d M Y, h:i A" }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

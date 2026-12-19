@@ -19,6 +19,7 @@ from apps.catalog.models import (
 )
 from apps.core.decorators import owner_required
 from apps.core.models import SiteSettings
+from apps.core.validators import validate_and_sanitize_image
 from apps.dashboard.forms import (
     AttributeDefinitionForm,
     CategoryForm,
@@ -26,7 +27,6 @@ from apps.dashboard.forms import (
     ContentPageForm,
     HeroBannerForm,
     HomepageSectionForm,
-    OrderStatusForm,
     ProductForm,
     ProductVariantForm,
     ShipmentEventForm,
@@ -42,7 +42,8 @@ from apps.notifications.services import (
     send_order_notification,
 )
 from apps.orders.models import Order
-from apps.orders.services import cancel_order
+from apps.orders.services import InvalidOrderTransitionError, cancel_order, transition_order_status
+from apps.payments.services import refund_payment
 from apps.shipping.models import Shipment
 from apps.shipping.services import add_shipment_event, create_or_update_shipment
 from apps.storefront.models import ContactInquiry, ContentPage, HeroBanner, HomepageSection
@@ -109,9 +110,14 @@ def product_create(request):
     if request.method == "POST" and form.is_valid():
         product = form.save()
         for idx, file_obj in enumerate(request.FILES.getlist("images")):
+            try:
+                clean_file = validate_and_sanitize_image(file_obj)
+            except Exception as exc:
+                messages.error(request, f"Skipped '{file_obj.name}': {exc}")
+                continue
             ProductImage.objects.create(
                 product=product,
-                image=file_obj,
+                image=clean_file,
                 alt_text=product.name,
                 is_primary=(idx == 0),
                 display_order=idx,
@@ -244,16 +250,23 @@ def product_images_upload(request, pk: int):
     product = get_object_or_404(Product, pk=pk)
     files = request.FILES.getlist("images")
     has_primary = product.images.filter(is_primary=True).exists()
+    uploaded = 0
     for idx, f in enumerate(files):
+        try:
+            clean_file = validate_and_sanitize_image(f)
+        except Exception as exc:
+            messages.error(request, f"Skipped '{f.name}': {exc}")
+            continue
         ProductImage.objects.create(
             product=product,
-            image=f,
+            image=clean_file,
             alt_text=product.name,
-            is_primary=(not has_primary and idx == 0),
-            display_order=product.images.count() + idx,
+            is_primary=(not has_primary and uploaded == 0),
+            display_order=product.images.count() + uploaded,
         )
-    if files:
-        messages.success(request, f"Uploaded {len(files)} image(s).")
+        uploaded += 1
+    if uploaded:
+        messages.success(request, f"Uploaded {uploaded} image(s).")
     return redirect("dashboard:product_edit", pk=product.pk)
 
 
@@ -404,22 +417,9 @@ def order_list(request):
 @owner_required
 def order_detail(request, order_number: str):
     order = get_object_or_404(
-        Order.objects.prefetch_related("items", "payments", "shipments__events", "notifications"),
+        Order.objects.prefetch_related("items", "payments", "refunds", "events__actor", "shipments__events", "notifications"),
         order_number=order_number,
     )
-    status_form = OrderStatusForm(request.POST or None, instance=order)
-
-    if request.method == "POST" and status_form.is_valid():
-        prev_status = Order.objects.get(pk=order.pk).status
-        prev_payment = Order.objects.get(pk=order.pk).payment_status
-        updated = status_form.save()
-        if updated.status == Order.Status.DELIVERED and prev_status != Order.Status.DELIVERED:
-            send_order_notification(updated, NotificationLog.EventType.ORDER_DELIVERED)
-        if updated.payment_status == Order.PaymentStatus.REFUNDED and prev_payment != Order.PaymentStatus.REFUNDED:
-            send_order_notification(updated, NotificationLog.EventType.ORDER_REFUNDED)
-        messages.success(request, f"Order {order.order_number} updated.")
-        return redirect("dashboard:order_detail", order_number=order.order_number)
-
     shipment_form = ShipmentForm()
     event_form = ShipmentEventForm()
     return render(
@@ -427,7 +427,6 @@ def order_detail(request, order_number: str):
         "dashboard/order_detail.html",
         {
             "order": order,
-            "status_form": status_form,
             "shipment_form": shipment_form,
             "event_form": event_form,
         },
@@ -436,11 +435,51 @@ def order_detail(request, order_number: str):
 
 @owner_required
 @require_POST
+def order_transition(request, order_number: str):
+    order = get_object_or_404(Order, order_number=order_number)
+    action = (request.POST.get("action") or "").strip()
+    reason = (request.POST.get("reason") or "").strip()
+    try:
+        transition_order_status(order, action=action, actor=request.user, reason=reason)
+        messages.success(request, f"Order {order.order_number} updated ({action}).")
+    except (InvalidOrderTransitionError, ValueError) as exc:
+        messages.error(request, str(exc))
+    return redirect("dashboard:order_detail", order_number=order.order_number)
+
+
+@owner_required
+@require_POST
+def order_refund(request, order_number: str):
+    order = get_object_or_404(Order, order_number=order_number)
+    raw_amount = (request.POST.get("amount") or "").strip()
+    reason = (request.POST.get("reason") or "Refunded by owner").strip()
+    restock = request.POST.get("restock") == "1"
+    try:
+        amount = Decimal(raw_amount) if raw_amount else None
+        refund_obj = refund_payment(order, amount=amount, reason=reason, user=request.user, restock=restock)
+        if refund_obj.status == refund_obj.Status.PROCESSED:
+            messages.success(request, f"Refund of ₹{refund_obj.amount} processed.")
+        else:
+            messages.error(request, "Refund failed via Razorpay. Check logs and alerts.")
+    except (InvalidOperation, ValueError) as exc:
+        messages.error(request, f"Refund error: {exc}")
+    return redirect("dashboard:order_detail", order_number=order.order_number)
+
+
+@owner_required
+@require_POST
 def order_cancel(request, order_number: str):
     order = get_object_or_404(Order, order_number=order_number)
-    cancel_order(order, user=request.user, reason="Cancelled via owner dashboard")
-    send_order_notification(order, NotificationLog.EventType.ORDER_CANCELLED)
-    messages.info(request, f"Order {order.order_number} cancelled and stock restored (if deducted).")
+    try:
+        cancel_order(order, user=request.user, reason="Cancelled via owner dashboard")
+        send_order_notification(
+            order,
+            NotificationLog.EventType.ORDER_CANCELLED,
+            idempotency_key=f"ORDER_CANCELLED:{order.id}",
+        )
+        messages.info(request, f"Order {order.order_number} cancelled and stock restored (if deducted).")
+    except InvalidOrderTransitionError as exc:
+        messages.error(request, str(exc))
     return redirect("dashboard:order_detail", order_number=order.order_number)
 
 

@@ -182,17 +182,6 @@ class ShipmentEventForm(StyledModelForm):
         fields = ["status", "location", "description"]
 
 
-class OrderStatusForm(forms.ModelForm):
-    class Meta:
-        model = Order
-        fields = ["status", "fulfillment_status", "payment_status"]
-        widgets = {
-            "status": forms.Select(attrs={"class": INPUT_CLS}),
-            "fulfillment_status": forms.Select(attrs={"class": INPUT_CLS}),
-            "payment_status": forms.Select(attrs={"class": INPUT_CLS}),
-        }
-
-
 class SiteSettingsForm(StyledModelForm):
     class Meta:
         model = SiteSettings

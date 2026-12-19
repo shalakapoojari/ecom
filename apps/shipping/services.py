@@ -5,6 +5,7 @@ from django.utils import timezone
 from apps.notifications.models import NotificationLog
 from apps.notifications.services import send_order_notification
 from apps.orders.models import Order
+from apps.orders.services import log_order_event
 from apps.shipping.models import Shipment, ShipmentEvent
 
 
@@ -19,15 +20,16 @@ def create_or_update_shipment(
     description: str = "",
     user=None,
 ) -> Shipment:
-    """Create a shipment (or update latest), log ShipmentEvent, sync Order status, and notify customer."""
+    """Create a shipment, log ShipmentEvent & OrderEvent, sync Order status, and notify on commit."""
+    now = timezone.now()
     shipment = Shipment.objects.create(
         order=order,
         courier_name=courier_name,
         tracking_number=tracking_number,
         tracking_url=tracking_url,
         status=status,
-        shipped_at=timezone.now() if status in {Shipment.Status.SHIPPED, Shipment.Status.IN_TRANSIT} else None,
-        delivered_at=timezone.now() if status == Shipment.Status.DELIVERED else None,
+        shipped_at=now if status in {Shipment.Status.SHIPPED, Shipment.Status.IN_TRANSIT} else None,
+        delivered_at=now if status == Shipment.Status.DELIVERED else None,
     )
     ShipmentEvent.objects.create(
         shipment=shipment,
@@ -40,20 +42,32 @@ def create_or_update_shipment(
     if status in {Shipment.Status.SHIPPED, Shipment.Status.IN_TRANSIT, Shipment.Status.OUT_FOR_DELIVERY}:
         order.fulfillment_status = Order.FulfillmentStatus.SHIPPED
         order.status = Order.Status.SHIPPED
-        order.save(update_fields=["fulfillment_status", "status", "updated_at"])
-        send_order_notification(
-            order,
-            NotificationLog.EventType.ORDER_SHIPPED,
-            extra_context={"shipment": shipment},
+        if not order.shipped_at:
+            order.shipped_at = now
+        order.save(update_fields=["fulfillment_status", "status", "shipped_at", "updated_at"])
+        log_order_event(order, "SHIPPED", f"Shipped via {courier_name} ({tracking_number})", actor=user)
+        transaction.on_commit(
+            lambda: send_order_notification(
+                order,
+                NotificationLog.EventType.ORDER_SHIPPED,
+                extra_context={"shipment": shipment},
+                idempotency_key=f"ORDER_SHIPPED:{order.id}:{shipment.id}",
+            )
         )
     elif status == Shipment.Status.DELIVERED:
         order.fulfillment_status = Order.FulfillmentStatus.DELIVERED
         order.status = Order.Status.DELIVERED
-        order.save(update_fields=["fulfillment_status", "status", "updated_at"])
-        send_order_notification(
-            order,
-            NotificationLog.EventType.ORDER_DELIVERED,
-            extra_context={"shipment": shipment},
+        if not order.delivered_at:
+            order.delivered_at = now
+        order.save(update_fields=["fulfillment_status", "status", "delivered_at", "updated_at"])
+        log_order_event(order, "DELIVERED", "Shipment delivered.", actor=user)
+        transaction.on_commit(
+            lambda: send_order_notification(
+                order,
+                NotificationLog.EventType.ORDER_DELIVERED,
+                extra_context={"shipment": shipment},
+                idempotency_key=f"ORDER_DELIVERED:{order.id}:{shipment.id}",
+            )
         )
 
     return shipment
@@ -67,12 +81,13 @@ def add_shipment_event(
     description: str = "",
     user=None,
 ) -> ShipmentEvent:
-    """Append a tracking milestone to an existing shipment and update order status if needed."""
+    """Append a tracking milestone to an existing shipment and update order status on commit."""
+    now = timezone.now()
     shipment.status = status
     if status == Shipment.Status.SHIPPED and not shipment.shipped_at:
-        shipment.shipped_at = timezone.now()
+        shipment.shipped_at = now
     if status == Shipment.Status.DELIVERED:
-        shipment.delivered_at = timezone.now()
+        shipment.delivered_at = now
     shipment.save(update_fields=["status", "shipped_at", "delivered_at", "updated_at"])
 
     event = ShipmentEvent.objects.create(
@@ -87,12 +102,32 @@ def add_shipment_event(
     if status == Shipment.Status.SHIPPED:
         order.fulfillment_status = Order.FulfillmentStatus.SHIPPED
         order.status = Order.Status.SHIPPED
-        order.save(update_fields=["fulfillment_status", "status", "updated_at"])
-        send_order_notification(order, NotificationLog.EventType.ORDER_SHIPPED, {"shipment": shipment})
+        if not order.shipped_at:
+            order.shipped_at = now
+        order.save(update_fields=["fulfillment_status", "status", "shipped_at", "updated_at"])
+        log_order_event(order, "SHIPPED", f"Tracking milestone: {event.description}", actor=user)
+        transaction.on_commit(
+            lambda: send_order_notification(
+                order,
+                NotificationLog.EventType.ORDER_SHIPPED,
+                {"shipment": shipment},
+                idempotency_key=f"ORDER_SHIPPED:{order.id}:{shipment.id}",
+            )
+        )
     elif status == Shipment.Status.DELIVERED:
         order.fulfillment_status = Order.FulfillmentStatus.DELIVERED
         order.status = Order.Status.DELIVERED
-        order.save(update_fields=["fulfillment_status", "status", "updated_at"])
-        send_order_notification(order, NotificationLog.EventType.ORDER_DELIVERED, {"shipment": shipment})
+        if not order.delivered_at:
+            order.delivered_at = now
+        order.save(update_fields=["fulfillment_status", "status", "delivered_at", "updated_at"])
+        log_order_event(order, "DELIVERED", f"Tracking milestone: {event.description}", actor=user)
+        transaction.on_commit(
+            lambda: send_order_notification(
+                order,
+                NotificationLog.EventType.ORDER_DELIVERED,
+                {"shipment": shipment},
+                idempotency_key=f"ORDER_DELIVERED:{order.id}:{shipment.id}",
+            )
+        )
 
     return event

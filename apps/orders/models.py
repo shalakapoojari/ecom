@@ -110,6 +110,12 @@ class Order(TimeStampedModel):
         db_index=True,
     )
     stock_deducted = models.BooleanField(default=False)
+    idempotency_key = models.CharField(max_length=128, null=True, blank=True, db_index=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    shipped_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -168,3 +174,24 @@ class OrderItem(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.order.order_number} | {self.product_name} ({self.sku}) x {self.quantity}"
+
+
+class OrderEvent(TimeStampedModel):
+    """Immutable audit timeline event for every order state/payment/fulfillment transition."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="events")
+    event_type = models.CharField(max_length=50, db_index=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    message = models.CharField(max_length=255)
+    metadata = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.order.order_number} | {self.event_type}: {self.message}"

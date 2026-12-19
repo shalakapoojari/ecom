@@ -1,20 +1,27 @@
-"""Razorpay integration, signature verification, and idempotent payment confirmation."""
+"""Razorpay integration, signature verification, idempotent payment confirmation, and refunds."""
 
 import hashlib
 import hmac
 import logging
+from datetime import timedelta
 from decimal import Decimal
 import razorpay
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 from apps.cart.models import Cart
-from apps.inventory.services import InsufficientStockError, deduct_stock_for_order
+from apps.inventory.services import InsufficientStockError, deduct_stock_for_order, restock_for_order
 from apps.notifications.models import NotificationLog
-from apps.notifications.services import send_order_notification
+from apps.notifications.services import send_order_notification, send_owner_alert
 from apps.orders.models import Order
-from apps.payments.models import Payment, WebhookEvent
+from apps.orders.services import log_order_event
+from apps.payments.models import Payment, Refund, WebhookEvent
 
 logger = logging.getLogger(__name__)
+
+
+class PaymentAmountMismatchError(Exception):
+    """Raised when captured Razorpay amount/currency does not match order total."""
 
 
 def get_razorpay_client() -> razorpay.Client:
@@ -22,7 +29,20 @@ def get_razorpay_client() -> razorpay.Client:
 
 
 def create_razorpay_order(order: Order) -> Payment:
-    """Create a Razorpay order for an existing Order and store a Payment attempt."""
+    """Reuse recent CREATED Payment if amount matches, otherwise create a new Razorpay order."""
+    recent_cutoff = timezone.now() - timedelta(minutes=30)
+    existing = (
+        order.payments.filter(
+            status=Payment.Status.CREATED,
+            amount=order.total_amount,
+            created_at__gte=recent_cutoff,
+        )
+        .order_by("-attempt_number")
+        .first()
+    )
+    if existing:
+        return existing
+
     client = get_razorpay_client()
     amount_paise = int((order.total_amount * Decimal("100")).quantize(Decimal("1")))
     attempt_num = order.payments.count() + 1
@@ -68,15 +88,104 @@ def verify_webhook_signature(raw_body: bytes, signature_header: str) -> bool:
 
 
 @transaction.atomic
+def refund_payment(
+    order: Order,
+    amount: Decimal | None = None,
+    reason: str = "Refunded by owner",
+    user=None,
+    restock: bool = False,
+) -> Refund:
+    """Initiate a full or partial Razorpay refund idempotently."""
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    captured_payment = order.payments.filter(status=Payment.Status.CAPTURED).order_by("-created_at").first()
+    if not captured_payment or not captured_payment.razorpay_payment_id:
+        raise ValueError("No captured Razorpay payment found to refund.")
+
+    already_refunded = sum(
+        (r.amount for r in order.refunds.filter(status=Refund.Status.PROCESSED)),
+        Decimal("0.00"),
+    )
+    refund_amount = amount if amount is not None else (order.total_amount - already_refunded)
+    if refund_amount <= Decimal("0.00"):
+        raise ValueError("Refund amount must be positive.")
+    if already_refunded + refund_amount > order.total_amount:
+        raise ValueError("Refund amount exceeds remaining captured total.")
+
+    amount_paise = int((refund_amount * Decimal("100")).quantize(Decimal("1")))
+    rzp_refund_id = None
+    raw_resp = {}
+    status = Refund.Status.PROCESSED
+
+    try:
+        client = get_razorpay_client()
+        raw_resp = client.payment.refund(
+            captured_payment.razorpay_payment_id,
+            {"amount": amount_paise, "notes": {"order_number": order.order_number, "reason": reason[:100]}},
+        )
+        rzp_refund_id = raw_resp.get("id")
+    except Exception as exc:
+        logger.exception("Razorpay refund API error for %s", order.order_number)
+        status = Refund.Status.FAILED
+        raw_resp = {"error": str(exc)}
+
+    refund_obj = Refund.objects.create(
+        order=order,
+        payment=captured_payment,
+        razorpay_refund_id=rzp_refund_id,
+        amount=refund_amount,
+        reason=reason[:255],
+        status=status,
+        created_by=user if (user and getattr(user, "is_authenticated", False)) else None,
+        raw_response=raw_resp,
+    )
+
+    if status == Refund.Status.PROCESSED:
+        new_total_refunded = already_refunded + refund_amount
+        if new_total_refunded >= order.total_amount:
+            order.payment_status = Order.PaymentStatus.REFUNDED
+            order.status = Order.Status.REFUNDED
+            captured_payment.status = Payment.Status.REFUNDED
+            captured_payment.save(update_fields=["status", "updated_at"])
+        else:
+            order.payment_status = Order.PaymentStatus.PARTIALLY_REFUNDED
+        order.save(update_fields=["payment_status", "status", "updated_at"])
+
+        if restock and order.stock_deducted:
+            restock_for_order(order, user=user, reason=reason)
+
+        log_order_event(order, "REFUNDED", f"Refunded ₹{refund_amount}: {reason}", actor=user)
+        transaction.on_commit(
+            lambda: send_order_notification(
+                order,
+                NotificationLog.EventType.ORDER_REFUNDED,
+                idempotency_key=f"ORDER_REFUNDED:{order.id}:{refund_obj.id}",
+            )
+        )
+    else:
+        log_order_event(order, "REFUND_FAILED", f"Refund attempt of ₹{refund_amount} failed.", actor=user)
+        transaction.on_commit(
+            lambda: send_owner_alert(
+                f"Refund failed for {order.order_number}",
+                f"Attempted refund of INR {refund_amount} failed: {raw_resp.get('error', '')}",
+                order=order,
+            )
+        )
+
+    return refund_obj
+
+
+@transaction.atomic
 def confirm_payment_success(
     razorpay_order_id: str,
     razorpay_payment_id: str,
     razorpay_signature: str = "",
     raw_payload: dict | None = None,
+    captured_amount_paise: int | None = None,
+    captured_currency: str | None = None,
 ) -> Order:
     """
-    Idempotently confirm payment, deduct stock atomically, clear active cart,
-    and trigger order confirmation email.
+    Idempotently confirm payment, verify amount/currency, deduct stock atomically,
+    and trigger safety-net auto-refund + owner alert if stock is unavailable or order cancelled.
     """
     payment = (
         Payment.objects.select_for_update()
@@ -88,8 +197,27 @@ def confirm_payment_success(
     if payment.status == Payment.Status.CAPTURED and order.payment_status == Order.PaymentStatus.PAID:
         return order
 
-    deduct_stock_for_order(order)
+    expected_paise = int((order.total_amount * Decimal("100")).quantize(Decimal("1")))
+    if captured_amount_paise is not None and captured_amount_paise != expected_paise:
+        log_order_event(
+            order,
+            "PAYMENT_AMOUNT_MISMATCH",
+            f"Captured {captured_amount_paise} paise != expected {expected_paise} paise.",
+        )
+        transaction.on_commit(
+            lambda: send_owner_alert(
+                f"Amount mismatch on {order.order_number}",
+                f"Razorpay captured {captured_amount_paise} paise, expected {expected_paise} paise.",
+                order=order,
+                idempotency_key=f"ALERT_MISMATCH:{order.id}:{razorpay_payment_id}",
+            )
+        )
+        raise PaymentAmountMismatchError("Captured payment amount does not match order total.")
 
+    if captured_currency and captured_currency.upper() != "INR":
+        raise PaymentAmountMismatchError(f"Unexpected currency '{captured_currency}'.")
+
+    # Record payment capture first so safety-net refund has a captured payment if needed
     payment.razorpay_payment_id = razorpay_payment_id
     if razorpay_signature:
         payment.razorpay_signature = razorpay_signature
@@ -98,18 +226,62 @@ def confirm_payment_success(
     payment.status = Payment.Status.CAPTURED
     payment.save(update_fields=["razorpay_payment_id", "razorpay_signature", "raw_response", "status", "updated_at"])
 
+    # Safety net: if order was cancelled before payment landed or stock is insufficient, auto-refund!
+    if order.status == Order.Status.CANCELLED:
+        log_order_event(order, "LATE_PAYMENT_CANCELLED_ORDER", "Payment captured after order cancellation; initiating refund.")
+        refund_payment(order, reason="Payment captured after order was cancelled")
+        transaction.on_commit(
+            lambda: send_owner_alert(
+                f"Auto-refunded late payment on cancelled order {order.order_number}",
+                f"Payment {razorpay_payment_id} landed after cancellation and was auto-refunded.",
+                order=order,
+                idempotency_key=f"ALERT_LATE_PAY:{order.id}:{razorpay_payment_id}",
+            )
+        )
+        return order
+
+    try:
+        deduct_stock_for_order(order)
+    except InsufficientStockError as exc:
+        log_order_event(order, "PAID_NO_STOCK", f"Payment captured but stock unavailable: {exc}")
+        refund_payment(order, reason=f"Auto-refund: {exc}")
+        transaction.on_commit(
+            lambda: send_owner_alert(
+                f"Paid-but-no-stock auto-refund on {order.order_number}",
+                f"Payment {razorpay_payment_id} captured, but stock deduction failed: {exc}",
+                order=order,
+                idempotency_key=f"ALERT_NO_STOCK:{order.id}:{razorpay_payment_id}",
+            )
+        )
+        raise
+
     order.payment_status = Order.PaymentStatus.PAID
+    order.paid_at = timezone.now()
     if order.status == Order.Status.AWAITING_PAYMENT:
         order.status = Order.Status.CONFIRMED
     if order.fulfillment_status == Order.FulfillmentStatus.UNFULFILLED:
         order.fulfillment_status = Order.FulfillmentStatus.PROCESSING
-    order.save(update_fields=["payment_status", "status", "fulfillment_status", "updated_at"])
+    order.save(update_fields=["payment_status", "paid_at", "status", "fulfillment_status", "updated_at"])
+
+    log_order_event(order, "PAYMENT_CAPTURED", f"Razorpay payment {razorpay_payment_id} captured.")
 
     if order.user_id:
         Cart.objects.filter(user_id=order.user_id, is_active=True).update(is_active=False)
 
     transaction.on_commit(
-        lambda: send_order_notification(order, NotificationLog.EventType.ORDER_CONFIRMATION)
+        lambda: send_order_notification(
+            order,
+            NotificationLog.EventType.ORDER_CONFIRMATION,
+            idempotency_key=f"ORDER_CONFIRMATION:{order.id}",
+        )
+    )
+    transaction.on_commit(
+        lambda: send_owner_alert(
+            f"New Paid Order {order.order_number}",
+            f"Order {order.order_number} from {order.customer_name} for INR {order.total_amount} has been paid.",
+            order=order,
+            idempotency_key=f"ALERT_NEW_PAID:{order.id}",
+        )
     )
     return order
 
@@ -143,9 +315,14 @@ def record_payment_failure(
 
     order.payment_status = Order.PaymentStatus.FAILED
     order.save(update_fields=["payment_status", "updated_at"])
+    log_order_event(order, "PAYMENT_FAILED", failure_description or "Payment failed.")
 
     transaction.on_commit(
-        lambda: send_order_notification(order, NotificationLog.EventType.PAYMENT_FAILED)
+        lambda: send_order_notification(
+            order,
+            NotificationLog.EventType.PAYMENT_FAILED,
+            idempotency_key=f"PAYMENT_FAILED:{order.id}:{payment.id}",
+        )
     )
     return order
 
@@ -173,12 +350,16 @@ def process_webhook_event(event_id: str, event_type: str, payload: dict, signatu
         entity = payload.get("payload", {}).get("payment", {}).get("entity", {})
         rzp_order_id = entity.get("order_id", "")
         rzp_payment_id = entity.get("id", "")
+        amount_paise = entity.get("amount")
+        currency = entity.get("currency")
 
         if event_type in {"payment.captured", "order.paid"} and rzp_order_id and rzp_payment_id:
             confirm_payment_success(
                 razorpay_order_id=rzp_order_id,
                 razorpay_payment_id=rzp_payment_id,
                 raw_payload=payload,
+                captured_amount_paise=int(amount_paise) if amount_paise is not None else None,
+                captured_currency=currency,
             )
         elif event_type == "payment.failed" and rzp_order_id:
             record_payment_failure(
@@ -187,15 +368,30 @@ def process_webhook_event(event_id: str, event_type: str, payload: dict, signatu
                 failure_description=entity.get("error_description", "Payment failed"),
                 raw_payload=payload,
             )
+        elif event_type in {"refund.processed", "refund.failed"}:
+            refund_entity = payload.get("payload", {}).get("refund", {}).get("entity", {})
+            rzp_refund_id = refund_entity.get("id")
+            if rzp_refund_id:
+                Refund.objects.filter(razorpay_refund_id=rzp_refund_id).update(
+                    status=Refund.Status.PROCESSED if event_type == "refund.processed" else Refund.Status.FAILED,
+                    raw_response=payload,
+                )
 
         webhook_event.processed = True
         webhook_event.processing_error = ""
-    except InsufficientStockError as exc:
-        logger.error("Stock error during webhook %s: %s", event_id, exc)
+    except (InsufficientStockError, PaymentAmountMismatchError) as exc:
+        logger.error("Payment confirmation issue during webhook %s: %s", event_id, exc)
         webhook_event.processing_error = str(exc)
     except Exception as exc:
         logger.exception("Error processing webhook %s", event_id)
         webhook_event.processing_error = str(exc)
+        transaction.on_commit(
+            lambda: send_owner_alert(
+                f"Webhook processing failed: {event_type}",
+                f"Event {event_id} failed: {exc}",
+                idempotency_key=f"ALERT_WH_FAIL:{event_id}",
+            )
+        )
 
     webhook_event.save(update_fields=["processed", "processing_error", "updated_at"])
     return webhook_event

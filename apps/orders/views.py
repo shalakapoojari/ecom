@@ -31,7 +31,7 @@ def order_pay(request, order_number: str):
 
     if not order.can_retry_payment:
         messages.error(request, "This order is no longer eligible for payment.")
-        return redirect("orders:detail", order_number=order.order_number)
+        return redirect("orders:confirmation", order_number=order.order_number)
 
     payment_error = None
     payment = None

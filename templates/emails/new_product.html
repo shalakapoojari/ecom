@@ -6,4 +6,7 @@
 {% if product.short_description %}<p>{{ product.short_description }}</p>{% endif %}
 <p><strong>Starting at:</strong> ₹{{ product.display_price }}</p>
 <p><a href="{{ site_url }}{{ product.get_absolute_url }}" style="display:inline-block;background-color:#6B1D2F;color:#FAF7F2;padding:10px 22px;text-decoration:none;border-radius:4px;">Discover Piece</a></p>
+{% if unsubscribe_url %}
+<p style="font-size:11px;color:#888;margin-top:24px;">Don't want new arrival emails? <a href="{{ unsubscribe_url }}" style="color:#6B1D2F;">Unsubscribe</a>.</p>
+{% endif %}
 {% endblock %}

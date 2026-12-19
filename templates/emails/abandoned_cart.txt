@@ -5,3 +5,4 @@ You left items in your Shivani Arts shopping bag:
 {% endfor %}
 
 Complete your order: {{ site_url }}/cart/
+{% if unsubscribe_url %}Unsubscribe: {{ unsubscribe_url }}{% endif %}

@@ -31,6 +31,8 @@ urlpatterns = [
     # Orders & Fulfillment
     path("orders/", views.order_list, name="order_list"),
     path("orders/<str:order_number>/", views.order_detail, name="order_detail"),
+    path("orders/<str:order_number>/transition/", views.order_transition, name="order_transition"),
+    path("orders/<str:order_number>/refund/", views.order_refund, name="order_refund"),
     path("orders/<str:order_number>/cancel/", views.order_cancel, name="order_cancel"),
     path("orders/<str:order_number>/shipment/", views.shipment_create, name="shipment_create"),
     path("shipments/<int:pk>/event/", views.shipment_event_add, name="shipment_event_add"),
