@@ -39,6 +39,8 @@ class Category(TimeStampedModel):
     is_active = models.BooleanField(default=True, db_index=True)
     meta_title = models.CharField(max_length=160, blank=True)
     meta_description = models.TextField(blank=True)
+    gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
+    hsn_code = models.CharField(max_length=8, blank=True)
 
     class Meta:
         verbose_name_plural = "Categories"
@@ -212,6 +214,8 @@ class Product(TimeStampedModel):
     is_archived = models.BooleanField(default=False, db_index=True)
     meta_title = models.CharField(max_length=160, blank=True)
     meta_description = models.TextField(blank=True)
+    gst_rate = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    hsn_code = models.CharField(max_length=8, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -231,24 +235,34 @@ class Product(TimeStampedModel):
 
     @property
     def active_variants(self):
+        if hasattr(self, "prefetched_active_variants"):
+            return self.prefetched_active_variants
         return self.variants.filter(is_active=True, is_archived=False).order_by("price", "id")
 
     @property
     def primary_image(self):
+        if hasattr(self, "prefetched_images"):
+            return self.prefetched_images[0] if self.prefetched_images else None
         img = self.images.filter(is_primary=True).first()
         return img or self.images.order_by("display_order", "id").first()
 
     @property
     def display_price(self) -> Decimal:
+        if "min_price" in self.__dict__:
+            return self.min_price if self.min_price is not None else self.base_price
         first_var = self.active_variants.first()
         return first_var.price if first_var else self.base_price
 
     @property
     def total_stock(self) -> int:
+        if "_total_stock" in self.__dict__:
+            return self._total_stock or 0
         return sum(v.stock_quantity for v in self.active_variants)
 
     @property
     def in_stock(self) -> bool:
+        if "_has_stock" in self.__dict__:
+            return self._has_stock
         return self.active_variants.filter(stock_quantity__gt=0).exists()
 
     def __str__(self) -> str:
@@ -368,6 +382,11 @@ class ProductImage(TimeStampedModel):
         related_name="images",
     )
     image = models.ImageField(upload_to="products/%Y/%m/")
+    derivative_400 = models.ImageField(upload_to="products/derived/%Y/%m/", blank=True)
+    derivative_800 = models.ImageField(upload_to="products/derived/%Y/%m/", blank=True)
+    derivative_1600 = models.ImageField(upload_to="products/derived/%Y/%m/", blank=True)
+    width = models.PositiveIntegerField(default=0)
+    height = models.PositiveIntegerField(default=0)
     alt_text = models.CharField(max_length=200, blank=True)
     is_primary = models.BooleanField(default=False)
     display_order = models.PositiveIntegerField(default=0)
@@ -377,3 +396,13 @@ class ProductImage(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"Image for {self.product.name}"
+
+    @property
+    def srcset(self) -> str:
+        """Return available WebP derivatives as a responsive srcset value."""
+        sources = []
+        for size in (400, 800, 1600):
+            derivative = getattr(self, f"derivative_{size}")
+            if derivative:
+                sources.append(f"{derivative.url} {size}w")
+        return ", ".join(sources)

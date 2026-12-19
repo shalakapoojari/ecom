@@ -3,6 +3,7 @@
 from decimal import Decimal
 from django.conf import settings
 from django.db import models
+from django.db.models import DecimalField, F, Sum
 from apps.catalog.models import ProductVariant
 from apps.core.models import SiteSettings, TimeStampedModel
 
@@ -27,21 +28,32 @@ class Cart(TimeStampedModel):
 
     @property
     def item_count(self) -> int:
-        return sum(item.quantity for item in self.items.all())
+        return self._get_totals()[0]
 
     @property
     def subtotal(self) -> Decimal:
-        total = Decimal("0.00")
-        for item in self.items.select_related("variant"):
-            total += item.line_total
-        return total
+        return self._get_totals()[1]
+
+    def _get_totals(self) -> tuple[int, Decimal]:
+        """Fetch cart item count and subtotal together, once per model instance."""
+        cached = getattr(self, "_totals_cache", None)
+        if cached is None:
+            total_expr = F("quantity") * F("variant__price")
+            totals = self.items.aggregate(
+                item_count=Sum("quantity"),
+                subtotal=Sum(total_expr, output_field=DecimalField(max_digits=12, decimal_places=2)),
+            )
+            cached = (totals["item_count"] or 0, totals["subtotal"] or Decimal("0.00"))
+            self._totals_cache = cached
+        return cached
 
     @property
     def shipping_cost(self) -> Decimal:
-        if not self.items.exists():
+        item_count, subtotal = self._get_totals()
+        if not item_count:
             return Decimal("0.00")
         settings_obj = SiteSettings.get_solo()
-        if self.subtotal >= settings_obj.free_shipping_threshold:
+        if subtotal >= settings_obj.free_shipping_threshold:
             return Decimal("0.00")
         return settings_obj.flat_shipping_fee
 

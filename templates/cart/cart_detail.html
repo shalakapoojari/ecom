@@ -12,7 +12,7 @@
           <div class="bg-white border border-[#E7DFD3] rounded-xl p-4 sm:p-5 flex gap-4 items-center">
             <div class="w-20 h-24 rounded-md bg-[#F5EFE6] overflow-hidden shrink-0">
               {% if item.variant.product.primary_image %}
-                <img src="{{ item.variant.product.primary_image.image.url }}" alt="{{ item.variant.product.name }}" class="w-full h-full object-cover">
+                <img src="{{ item.variant.product.primary_image.image.url }}"{% if item.variant.product.primary_image.srcset %} srcset="{{ item.variant.product.primary_image.srcset }}" sizes="96px"{% endif %} width="{{ item.variant.product.primary_image.width|default:400 }}" height="{{ item.variant.product.primary_image.height|default:500 }}" loading="lazy" decoding="async" alt="{{ item.variant.product.primary_image.alt_text|default:item.variant.product.name }}" class="w-full h-full object-cover">
               {% endif %}
             </div>
             <div class="flex-1 min-w-0">

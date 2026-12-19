@@ -88,3 +88,17 @@ class ContactInquiry(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.subject} — {self.name}"
+
+
+class SearchQuery(TimeStampedModel):
+    """Aggregated storefront search query and result count for catalog tuning."""
+
+    query = models.CharField(max_length=255, db_index=True)
+    result_count = models.PositiveIntegerField(default=0, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["result_count", "created_at"], name="search_zero_result_idx")]
+
+    def __str__(self) -> str:
+        return f"{self.query} ({self.result_count} results)"

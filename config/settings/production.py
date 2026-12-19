@@ -3,6 +3,10 @@
 from .base import *  # noqa: F401, F403
 
 DEBUG = False
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+}
 
 if not ALLOWED_HOSTS:
     raise ValueError("ALLOWED_HOSTS must be configured in production.")
@@ -70,23 +74,21 @@ EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.Ema
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {
-        "verbose": {
-            "format": "[{asctime}] {levelname} {name}: {message}",
-            "style": "{",
-        },
-    },
+    "filters": {"request_id": {"()": "apps.core.logging.RequestIDFilter"}},
+    "formatters": {"json": {"()": "apps.core.logging.JSONLogFormatter"}},
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
-            "formatter": "verbose",
+            "formatter": "json",
+            "filters": ["request_id"],
         },
         "file": {
             "class": "logging.handlers.RotatingFileHandler",
             "filename": BASE_DIR / "logs" / "shivaniarts.log",
             "maxBytes": 5 * 1024 * 1024,
             "backupCount": 5,
-            "formatter": "verbose",
+            "formatter": "json",
+            "filters": ["request_id"],
         },
     },
     "root": {

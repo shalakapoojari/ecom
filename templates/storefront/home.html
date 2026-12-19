@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load core_tags %}
+{% load cache core_tags %}
 {% block content %}
+{% cache 300 homepage_content public_content_version %}
 
 <!-- 1. Royal Burgundy Hero with Scalloped Parchment Crest Frame -->
 <section class="relative bg-[#4B181E] text-[#F6F1EA] py-16 md:py-24 px-4 overflow-hidden">
@@ -8,29 +9,29 @@
   <div class="max-w-5xl mx-auto relative">
     <!-- Scalloped / Arched Parchment Silhouette -->
     <div class="relative mx-auto max-w-4xl rounded-[48px] md:rounded-[84px] bg-[#C8B9AB]/90 border border-[#E7D3A8]/40 px-6 sm:px-14 py-14 md:py-20 text-center shadow-2xl overflow-hidden">
-      {% if banners.first and banners.first.image %}
-        <img src="{{ banners.first.image.url }}" alt="{{ banners.first.title }}" class="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-multiply">
+      {% if hero_banner and hero_banner.image %}
+            <img src="{{ hero_banner.image.url }}" width="1600" height="900" loading="eager" decoding="async" alt="{{ hero_banner.title }}" class="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-multiply">
       {% endif %}
       <div class="relative z-10 max-w-2xl mx-auto space-y-5">
         <p class="text-[11px] uppercase tracking-[0.35em] text-[#4B181E] font-semibold">Shivani Arts Atelier</p>
         <h1 class="font-editorial text-4xl sm:text-6xl md:text-7xl font-normal text-[#FAF7F2] drop-shadow-sm leading-[1.08]">
-          {% if banners.first %}
-            {{ banners.first.title }}
+          {% if hero_banner %}
+            {{ hero_banner.title }}
           {% else %}
             Heritage Craft,<br><em class="italic font-medium text-[#4B181E]">Timeless</em> Elegance
           {% endif %}
         </h1>
         <p class="text-sm sm:text-base text-[#2B1518] max-w-lg mx-auto leading-relaxed">
-          {% if banners.first and banners.first.subtitle %}
-            {{ banners.first.subtitle }}
+          {% if hero_banner and hero_banner.subtitle %}
+            {{ hero_banner.subtitle }}
           {% else %}
             {{ site_settings.tagline }}
           {% endif %}
         </p>
         <div class="pt-3">
-          <a href="{% if banners.first and banners.first.cta_url %}{{ banners.first.cta_url }}{% else %}{% url 'storefront:shop' %}{% endif %}"
+          <a href="{% if hero_banner and hero_banner.cta_url %}{{ hero_banner.cta_url }}{% else %}{% url 'storefront:shop' %}{% endif %}"
              class="inline-block px-8 py-3.5 rounded-full bg-[#4B181E] text-[#FAF7F2] border border-[#C5A059] text-xs uppercase tracking-[0.22em] font-semibold hover:bg-[#14213D] transition-colors">
-            {% if banners.first and banners.first.cta_text %}{{ banners.first.cta_text }}{% else %}Explore Collection{% endif %}
+            {% if hero_banner and hero_banner.cta_text %}{{ hero_banner.cta_text }}{% else %}Explore Collection{% endif %}
           </a>
         </div>
       </div>
@@ -65,7 +66,7 @@
       {% for p in showcase_products %}
         <a href="{{ p.get_absolute_url }}" class="group relative aspect-square bg-[#EDE4D8] overflow-hidden rounded-sm border border-[#E2D6C5]">
           {% if p.primary_image %}
-            <img src="{{ p.primary_image.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+            <img src="{{ p.primary_image.image.url }}"{% if p.primary_image.srcset %} srcset="{{ p.primary_image.srcset }}" sizes="(max-width: 1024px) 50vw, 30vw"{% endif %} width="{{ p.primary_image.width|default:800 }}" height="{{ p.primary_image.height|default:800 }}" loading="lazy" decoding="async" alt="{{ p.primary_image.alt_text|default:p.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
           {% else %}
             <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#EFE7DC] to-[#E2D5C3]">
               <span class="font-editorial text-2xl text-[#4B181E]">{{ p.name }}</span>
@@ -218,4 +219,5 @@
   </div>
 </section>
 
+{% endcache %}
 {% endblock %}

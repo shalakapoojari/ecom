@@ -3,6 +3,7 @@
 import hashlib
 from datetime import timedelta
 from decimal import Decimal
+from decimal import ROUND_HALF_UP
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
@@ -17,7 +18,7 @@ from apps.inventory.services import (
 )
 from apps.notifications.models import NotificationLog
 from apps.notifications.services import send_order_notification
-from apps.orders.models import Order, OrderEvent, OrderItem
+from apps.orders.models import Coupon, CouponRedemption, Order, OrderEvent, OrderItem
 
 
 class InvalidOrderTransitionError(Exception):
@@ -62,6 +63,36 @@ def _compute_cart_idempotency_key(cart: Cart, cart_items: list, total_amount: De
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
 
 
+def _validate_coupon(code: str, subtotal: Decimal, email: str, user=None):
+    if not code:
+        return None, Decimal("0.00")
+    coupon = Coupon.objects.select_for_update().filter(code__iexact=code.strip(), is_active=True).first()
+    now = timezone.now()
+    if not coupon or not coupon.starts_at <= now <= coupon.ends_at or subtotal < coupon.minimum_order:
+        raise ValueError("This coupon is invalid or does not apply to this order.")
+    if coupon.usage_limit is not None and coupon.redemptions.count() >= coupon.usage_limit:
+        raise ValueError("This coupon has reached its usage limit.")
+    redemptions = coupon.redemptions.all()
+    prior_orders = Order.objects.exclude(status=Order.Status.CANCELLED)
+    if user and user.is_authenticated:
+        if redemptions.filter(user=user).count() >= coupon.per_user_limit:
+            raise ValueError("This coupon has already been used the maximum number of times.")
+        prior_orders = prior_orders.filter(user=user)
+    else:
+        if redemptions.filter(email__iexact=email).count() >= coupon.per_user_limit:
+            raise ValueError("This coupon has already been used the maximum number of times.")
+        prior_orders = prior_orders.filter(customer_email__iexact=email)
+    if coupon.first_order_only and prior_orders.exists():
+        raise ValueError("This coupon is only valid on a first order.")
+    discount = (
+        (subtotal * coupon.percent / Decimal("100")).quantize(Decimal("0.01"))
+        if coupon.percent is not None else min(coupon.fixed_amount, subtotal)
+    )
+    if coupon.maximum_discount is not None:
+        discount = min(discount, coupon.maximum_discount)
+    return coupon, min(discount, subtotal)
+
+
 @transaction.atomic
 def create_order_from_cart(cart: Cart, checkout_data: dict, user=None) -> Order:
     """Idempotently create an Order + OrderItem snapshots + StockReservation from a cart."""
@@ -73,17 +104,35 @@ def create_order_from_cart(cart: Cart, checkout_data: dict, user=None) -> Order:
     for item in cart_items:
         subtotal += item.variant.price * item.quantity
 
+    coupon_code = checkout_data.get("coupon_code", "").strip()
+    if coupon_code:
+        pending_coupon_orders = Order.objects.filter(
+            customer_email__iexact=checkout_data["customer_email"],
+            status=Order.Status.AWAITING_PAYMENT,
+            created_at__gte=timezone.now() - timedelta(hours=2),
+            coupon_redemption__coupon__code__iexact=coupon_code,
+        ).prefetch_related("items")
+        expected = sorted((item.variant_id, item.quantity) for item in cart_items)
+        for pending_order in pending_coupon_orders:
+            if sorted((item.variant_id, item.quantity) for item in pending_order.items.all()) == expected:
+                reserve_stock_for_order(pending_order)
+                return pending_order
+
+    coupon, discount_amount = _validate_coupon(
+        coupon_code, subtotal, checkout_data["customer_email"], user
+    )
     site_settings = SiteSettings.get_solo()
     shipping_cost = (
         Decimal("0.00")
         if subtotal >= site_settings.free_shipping_threshold
         else site_settings.flat_shipping_fee
     )
-    total_amount = subtotal + shipping_cost
+    total_amount = subtotal - discount_amount + shipping_cost
 
     idem_key = _compute_cart_idempotency_key(cart, cart_items, total_amount, checkout_data["customer_email"])
     existing_order = Order.objects.filter(
         idempotency_key=idem_key,
+        terms_accepted=bool(checkout_data.get("accept_terms", False)),
         status=Order.Status.AWAITING_PAYMENT,
         created_at__gte=timezone.now() - timedelta(hours=2),
     ).first()
@@ -107,17 +156,30 @@ def create_order_from_cart(cart: Cart, checkout_data: dict, user=None) -> Order:
         customer_notes=checkout_data.get("customer_notes", ""),
         subtotal=subtotal,
         shipping_cost=shipping_cost,
+        discount_amount=discount_amount,
         total_amount=total_amount,
         payment_status=Order.PaymentStatus.PENDING,
         fulfillment_status=Order.FulfillmentStatus.UNFULFILLED,
         status=Order.Status.AWAITING_PAYMENT,
         idempotency_key=idem_key,
     )
+    if coupon:
+        CouponRedemption.objects.create(
+            coupon=coupon, order=order, user=user if user and user.is_authenticated else None,
+            email=checkout_data["customer_email"], amount=discount_amount,
+        )
 
     for item in cart_items:
         variant = item.variant
         primary_img = variant.images.first() or variant.product.primary_image
         image_url = primary_img.image.url if primary_img and primary_img.image else ""
+        gross = variant.price * item.quantity
+        rate = variant.product.gst_rate
+        if rate is None:
+            rate = variant.product.category.gst_rate
+        taxable = (gross / (Decimal("1") + rate / Decimal("100"))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if rate else gross
+        tax = gross - taxable
+        intra_state = variant.product.category_id and checkout_data["shipping_state"].strip().casefold() == site_settings.seller_state.strip().casefold()
         OrderItem.objects.create(
             order=order,
             variant=variant,
@@ -128,6 +190,12 @@ def create_order_from_cart(cart: Cart, checkout_data: dict, user=None) -> Order:
             quantity=item.quantity,
             line_total=variant.price * item.quantity,
             image_url_snapshot=image_url,
+            hsn_code_snapshot=variant.product.hsn_code or variant.product.category.hsn_code,
+            gst_rate_snapshot=rate,
+            taxable_value=taxable,
+            cgst_amount=(tax / 2).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if rate and intra_state else Decimal("0.00"),
+            sgst_amount=(tax - (tax / 2).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if rate and intra_state else Decimal("0.00"),
+            igst_amount=tax if rate and not intra_state else Decimal("0.00"),
         )
 
     reserve_stock_for_order(order)

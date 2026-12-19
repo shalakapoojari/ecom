@@ -5,6 +5,7 @@ __pycache__/
 *.so
 venv/
 .venv/
+.cache/
 env/
 
 # Django

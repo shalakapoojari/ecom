@@ -48,6 +48,7 @@ LOCAL_APPS = [
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
+    "apps.core.logging.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -117,6 +118,33 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Shivani Arts <orders@shivaniarts.com>")
 OWNER_NOTIFICATION_EMAIL = env("OWNER_NOTIFICATION_EMAIL", default="owner@shivaniarts.com")
+EMAIL_PROVIDER = env("EMAIL_PROVIDER", default="smtp").lower()
+EMAIL_API_KEY = env("EMAIL_API_KEY", default="")
+EMAIL_PROVIDER_DOMAIN = env("EMAIL_PROVIDER_DOMAIN", default="")
+EMAIL_PROVIDER_REGION = env("EMAIL_PROVIDER_REGION", default="ap-south-1")
+ANYMAIL_WEBHOOK_SECRET = env("ANYMAIL_WEBHOOK_SECRET", default="")
+
+_email_backends = {
+    "ses": "anymail.backends.amazon_ses.EmailBackend",
+    "brevo": "anymail.backends.brevo.EmailBackend",
+    "resend": "anymail.backends.resend.EmailBackend",
+    "mailgun": "anymail.backends.mailgun.EmailBackend",
+}
+if EMAIL_PROVIDER != "smtp":
+    if EMAIL_PROVIDER not in _email_backends:
+        raise ValueError("EMAIL_PROVIDER must be smtp, ses, brevo, resend, or mailgun.")
+    INSTALLED_APPS.append("anymail")
+    EMAIL_BACKEND = _email_backends[EMAIL_PROVIDER]
+    ANYMAIL = {"WEBHOOK_SECRET": ANYMAIL_WEBHOOK_SECRET}
+    if EMAIL_PROVIDER == "ses":
+        ANYMAIL["AMAZON_SES_CLIENT_PARAMS"] = {"region_name": EMAIL_PROVIDER_REGION}
+    elif EMAIL_PROVIDER == "brevo":
+        ANYMAIL["BREVO_API_KEY"] = EMAIL_API_KEY
+    elif EMAIL_PROVIDER == "resend":
+        ANYMAIL["RESEND_API_KEY"] = EMAIL_API_KEY
+    elif EMAIL_PROVIDER == "mailgun":
+        ANYMAIL["MAILGUN_API_KEY"] = EMAIL_API_KEY
+        ANYMAIL["MAILGUN_SENDER_DOMAIN"] = EMAIL_PROVIDER_DOMAIN
 
 # Razorpay
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
@@ -128,6 +156,8 @@ ADMIN_URL = env("ADMIN_URL", default="django-admin/")
 ADMIN_ALLOWED_IPS = env.list("ADMIN_ALLOWED_IPS", default=[])
 STOCK_RESERVATION_MINUTES = env.int("STOCK_RESERVATION_MINUTES", default=15)
 UNPAID_ORDER_EXPIRY_HOURS = env.int("UNPAID_ORDER_EXPIRY_HOURS", default=24)
+WEBHOOK_EVENT_RETENTION_DAYS = env.int("WEBHOOK_EVENT_RETENTION_DAYS", default=180)
+NOTIFICATION_LOG_RETENTION_DAYS = env.int("NOTIFICATION_LOG_RETENTION_DAYS", default=365)
 
 # Optional Cloudflare Turnstile
 TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", default="")
@@ -155,4 +185,17 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30  # 30 days persistent login
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
-SESSION_SAVE_EVERY_REQUEST = True
+SESSION_SAVE_EVERY_REQUEST = False
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+
+# PythonAnywhere-compatible shared-data cache; the backend can be switched to Redis later.
+CACHE_BACKEND = env("CACHE_BACKEND", default="django.core.cache.backends.filebased.FileBasedCache")
+CACHE_LOCATION = env("CACHE_LOCATION", default=str(BASE_DIR / ".cache"))
+CACHES = {
+    "default": {
+        "BACKEND": CACHE_BACKEND,
+        "LOCATION": CACHE_LOCATION,
+        "TIMEOUT": 300,
+        "OPTIONS": {"MAX_ENTRIES": 1000},
+    }
+}

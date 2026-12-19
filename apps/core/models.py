@@ -1,6 +1,7 @@
 """Core abstract models and singleton site settings."""
 
 from decimal import Decimal
+from django.core.cache import cache
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -38,6 +39,7 @@ class SiteSettings(TimeStampedModel):
     facebook_url = models.URLField(blank=True)
     address = models.TextField(blank=True, default="Mumbai, Maharashtra, India")
     gst_number = models.CharField(max_length=30, blank=True)
+    seller_state = models.CharField(max_length=100, default="Maharashtra")
     free_shipping_threshold = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -61,6 +63,7 @@ class SiteSettings(TimeStampedModel):
     class Meta:
         verbose_name = "Site Settings"
         verbose_name_plural = "Site Settings"
+        permissions = [("access_dashboard", "Can access the operations dashboard")]
 
     def __str__(self) -> str:
         return self.brand_name
@@ -71,5 +74,10 @@ class SiteSettings(TimeStampedModel):
 
     @classmethod
     def get_solo(cls) -> "SiteSettings":
-        obj, _ = cls.objects.get_or_create(pk=1)
-        return obj
+        from apps.core.cache_keys import SITE_SETTINGS_KEY
+
+        def get_or_create():
+            obj, _ = cls.objects.get_or_create(pk=1)
+            return obj
+
+        return cache.get_or_set(SITE_SETTINGS_KEY, get_or_create, timeout=300)

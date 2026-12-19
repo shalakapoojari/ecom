@@ -1,6 +1,7 @@
 """Notification logging and retry tracking models."""
 
 from django.db import models
+from django.utils import timezone
 from apps.core.models import TimeStampedModel
 from apps.orders.models import Order
 
@@ -25,8 +26,10 @@ class NotificationLog(TimeStampedModel):
 
     class Status(models.TextChoices):
         PENDING = "PENDING", "Pending"
+        SENDING = "SENDING", "Sending"
         SENT = "SENT", "Sent"
         FAILED = "FAILED", "Failed"
+        DEAD = "DEAD", "Dead Letter"
 
     recipient_email = models.EmailField(db_index=True)
     event_type = models.CharField(max_length=32, choices=EventType.choices, db_index=True)
@@ -45,6 +48,7 @@ class NotificationLog(TimeStampedModel):
     max_retries = models.PositiveSmallIntegerField(default=3)
     last_error = models.TextField(blank=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    next_retry_at = models.DateTimeField(default=timezone.now, null=True, blank=True, db_index=True)
     idempotency_key = models.CharField(max_length=160, null=True, blank=True, unique=True)
 
     class Meta:

@@ -12,16 +12,6 @@ def get_or_create_cart(request, create: bool = True) -> Cart | None:
         cart = Cart.objects.filter(user=request.user, is_active=True).first()
         if cart:
             return cart
-        if request.session.session_key:
-            guest_cart = Cart.objects.filter(
-                session_key=request.session.session_key,
-                user__isnull=True,
-                is_active=True,
-            ).first()
-            if guest_cart:
-                guest_cart.user = request.user
-                guest_cart.save(update_fields=["user", "updated_at"])
-                return guest_cart
         if create:
             return Cart.objects.create(user=request.user, is_active=True)
         return None
@@ -54,21 +44,21 @@ def merge_guest_cart_into_user(user, pre_login_session_key: str | None) -> None:
 
     user_cart = Cart.objects.filter(user=user, is_active=True).first()
     if not user_cart:
-        guest_cart.user = user
-        guest_cart.save(update_fields=["user", "updated_at"])
-        return
+        user_cart = Cart.objects.create(user=user, is_active=True)
 
     for g_item in guest_cart.items.select_related("variant").all():
         available = get_available_stock(g_item.variant)
-        if available <= 0:
-            continue
         u_item, created = CartItem.objects.get_or_create(
             cart=user_cart,
             variant=g_item.variant,
             defaults={"quantity": 0},
         )
-        u_item.quantity = min(available, u_item.quantity + g_item.quantity)
-        u_item.save(update_fields=["quantity", "updated_at"])
+        merged_quantity = min(available, u_item.quantity + g_item.quantity)
+        if merged_quantity:
+            u_item.quantity = merged_quantity
+            u_item.save(update_fields=["quantity", "updated_at"])
+        else:
+            u_item.delete()
 
     guest_cart.delete()
 

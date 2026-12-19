@@ -6,6 +6,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from apps.orders.models import Order
 from apps.payments.services import create_razorpay_order
+from apps.core.ratelimit import rate_limit
 
 
 def _authorize_order_access(request, order: Order) -> bool:
@@ -63,6 +64,7 @@ def order_confirmation(request, order_number: str):
     return render(request, "orders/confirmation.html", {"order": order})
 
 
+@rate_limit("order-track", 10, 900)
 def order_track(request):
     order = None
     if request.method == "POST":

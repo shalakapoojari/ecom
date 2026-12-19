@@ -44,10 +44,15 @@ class RegisterForm(UserCreationForm):
     first_name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={"class": INPUT_CLASS}))
     last_name = forms.CharField(max_length=100, required=False, widget=forms.TextInput(attrs={"class": INPUT_CLASS}))
     phone = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={"class": INPUT_CLASS}))
+    email_opt_in = forms.BooleanField(
+        required=False,
+        label="Email me about new arrivals and shopping updates",
+        widget=forms.CheckboxInput(attrs={"class": "h-4 w-4 rounded border-stone-300 text-[#6B1D2F]"}),
+    )
 
     class Meta:
         model = User
-        fields = ("username", "email", "first_name", "last_name", "phone", "password1", "password2")
+        fields = ("username", "email", "first_name", "last_name", "phone", "email_opt_in", "password1", "password2")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

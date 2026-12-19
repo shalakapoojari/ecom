@@ -1,21 +1,36 @@
 """Shopping cart and guest/authenticated checkout views."""
 
 from django.contrib import messages
+from django.db.models import Prefetch
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from apps.cart.forms import CheckoutForm
 from apps.cart.services import add_to_cart, get_or_create_cart, update_cart_item
 from apps.inventory.services import InsufficientStockError
 from apps.orders.services import create_order_from_cart
+from apps.core.ratelimit import rate_limit
+from apps.catalog.models import ProductImage
 
 
 def cart_detail(request):
     cart = get_or_create_cart(request, create=False)
-    items = cart.items.select_related("variant__product").prefetch_related("variant__product__images") if cart else []
+    items = (
+        cart.items.select_related("variant__product").prefetch_related(
+            Prefetch(
+                "variant__product__images",
+                queryset=ProductImage.objects.order_by("-is_primary", "display_order", "id"),
+                to_attr="prefetched_images",
+            )
+        )
+        if cart
+        else []
+    )
     return render(request, "cart/cart_detail.html", {"cart": cart, "items": items})
 
 
 @require_POST
+@rate_limit("cart-add", 30, 60)
 def cart_add(request):
     cart = get_or_create_cart(request, create=True)
     try:
@@ -31,8 +46,12 @@ def cart_add(request):
     else:
         messages.error(request, msg)
 
-    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER") or "cart:detail"
-    return redirect(next_url)
+    candidate = request.POST.get("next") or request.META.get("HTTP_REFERER") or ""
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate, {request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(candidate)
+    return redirect("cart:detail")
 
 
 @require_POST
@@ -59,6 +78,9 @@ def cart_remove(request, item_id: int):
 
 
 def checkout(request):
+    if request.user.is_authenticated and not request.user.email_verified:
+        messages.info(request, "Verify your email address before checking out from your account.")
+        return redirect("accounts:profile")
     cart = get_or_create_cart(request, create=False)
     if not cart or not cart.items.exists():
         messages.info(request, "Your shopping bag is empty.")

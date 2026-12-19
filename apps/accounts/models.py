@@ -31,6 +31,10 @@ class User(AbstractUser):
         db_index=True,
         help_text="True once the user verifies their email address via OTP.",
     )
+    email_delivery_blocked = models.BooleanField(
+        default=False,
+        help_text="Set after a hard bounce or spam complaint from the configured email provider.",
+    )
 
     class Meta:
         indexes = [
@@ -40,7 +44,7 @@ class User(AbstractUser):
 
     @property
     def is_dashboard_authorized(self) -> bool:
-        return self.is_superuser or self.role in {self.Role.OWNER, self.Role.STAFF}
+        return self.is_superuser or self.has_perm("core.access_dashboard")
 
     def __str__(self) -> str:
         return self.email or self.username

@@ -3,10 +3,24 @@
 from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import F, Sum
 from django.utils import timezone
 from apps.catalog.models import ProductVariant
 from apps.inventory.models import StockMovement, StockReservation
+
+
+def _alert_if_low_stock_crossed(variant, previous_quantity: int, movement: StockMovement) -> None:
+    """Alert owner only when stock crosses from above to at/below its configured threshold."""
+    if previous_quantity > variant.low_stock_threshold >= variant.stock_quantity:
+        from apps.notifications.services import send_owner_alert
+
+        transaction.on_commit(
+            lambda: send_owner_alert(
+                f"Low stock: {variant.product.name} / {variant.name}",
+                f"Variant {variant.sku} crossed its low-stock threshold. Remaining stock: {variant.stock_quantity}.",
+                idempotency_key=f"LOW_STOCK:{variant.pk}:{movement.pk}",
+            )
+        )
 
 
 class InsufficientStockError(Exception):
@@ -137,9 +151,10 @@ def deduct_stock_for_order(order) -> None:
 
     for item in items:
         variant = locked_variants[item.variant_id]
+        previous_quantity = variant.stock_quantity
         variant.stock_quantity -= item.quantity
         variant.save(update_fields=["stock_quantity", "updated_at"])
-        StockMovement.objects.create(
+        movement = StockMovement.objects.create(
             variant=variant,
             movement_type=StockMovement.MovementType.DEDUCT,
             quantity_delta=-item.quantity,
@@ -148,6 +163,7 @@ def deduct_stock_for_order(order) -> None:
             reference_id=order.order_number,
             note=f"Order {order.order_number} confirmed",
         )
+        _alert_if_low_stock_crossed(variant, previous_quantity, movement)
 
     StockReservation.objects.filter(
         order=order,
@@ -165,7 +181,7 @@ def restock_for_order(order, user=None, reason: str = "Order cancelled") -> None
     if not order.stock_deducted:
         return
 
-    items = list(order.items.order_by("variant_id"))
+    items = list(order.items.select_for_update().order_by("variant_id"))
     variant_ids = [item.variant_id for item in items if item.variant_id is not None]
     locked_variants = {
         v.id: v
@@ -174,23 +190,69 @@ def restock_for_order(order, user=None, reason: str = "Order cancelled") -> None
 
     for item in items:
         variant = locked_variants.get(item.variant_id)
-        if not variant:
+        remaining = item.quantity - item.restocked_quantity
+        if not variant or remaining <= 0:
             continue
-        variant.stock_quantity += item.quantity
+        variant.stock_quantity += remaining
         variant.save(update_fields=["stock_quantity", "updated_at"])
         StockMovement.objects.create(
             variant=variant,
             movement_type=StockMovement.MovementType.RETURN,
-            quantity_delta=item.quantity,
+            quantity_delta=remaining,
             balance_after=variant.stock_quantity,
             reference_type="ORDER",
             reference_id=order.order_number,
             note=reason[:255],
             created_by=user,
         )
+        item.restocked_quantity = item.quantity
+        item.save(update_fields=["restocked_quantity", "updated_at"])
 
     order.stock_deducted = False
     order.save(update_fields=["stock_deducted", "updated_at"])
+
+
+@transaction.atomic
+def restock_selected_order_items(order, quantities: dict[int, int], user=None, reason: str = "Refund restock") -> None:
+    """Restock selected item quantities once and record per-item inventory movements."""
+    order = type(order).objects.select_for_update().get(pk=order.pk)
+    item_ids = sorted(int(item_id) for item_id in quantities)
+    items = list(order.items.select_for_update().filter(pk__in=item_ids).order_by("variant_id", "id"))
+    if len(items) != len(item_ids):
+        raise ValueError("One or more selected items do not belong to this order.")
+    variant_ids = sorted({item.variant_id for item in items if item.variant_id is not None})
+    variants = {
+        variant.pk: variant
+        for variant in ProductVariant.objects.select_for_update().filter(pk__in=variant_ids).order_by("pk")
+    }
+    for item in items:
+        quantity = int(quantities[item.pk])
+        if quantity <= 0 or quantity > item.quantity - item.restocked_quantity:
+            raise ValueError(f"Invalid restock quantity for {item.product_name}.")
+        if not item.variant_id or item.variant_id not in variants:
+            raise ValueError(f"The variant for {item.product_name} is no longer available to restock.")
+
+    for item in items:
+        quantity = int(quantities[item.pk])
+        variant = variants[item.variant_id]
+        variant.stock_quantity += quantity
+        variant.save(update_fields=["stock_quantity", "updated_at"])
+        StockMovement.objects.create(
+            variant=variant,
+            movement_type=StockMovement.MovementType.RETURN,
+            quantity_delta=quantity,
+            balance_after=variant.stock_quantity,
+            reference_type="ORDER",
+            reference_id=order.order_number,
+            note=reason[:255],
+            created_by=user,
+        )
+        item.restocked_quantity += quantity
+        item.save(update_fields=["restocked_quantity", "updated_at"])
+
+    if not order.items.filter(restocked_quantity__lt=F("quantity")).exists():
+        order.stock_deducted = False
+        order.save(update_fields=["stock_deducted", "updated_at"])
 
 
 @transaction.atomic
@@ -199,12 +261,13 @@ def adjust_variant_stock(variant_id: int, new_quantity: int, user=None, note: st
     if new_quantity < 0:
         raise ValueError("Stock quantity cannot be negative.")
     variant = ProductVariant.objects.select_for_update().get(pk=variant_id)
+    previous_quantity = variant.stock_quantity
     delta = new_quantity - variant.stock_quantity
     if delta == 0:
         return variant
     variant.stock_quantity = new_quantity
     variant.save(update_fields=["stock_quantity", "updated_at"])
-    StockMovement.objects.create(
+    movement = StockMovement.objects.create(
         variant=variant,
         movement_type=(
             StockMovement.MovementType.RESTOCK if delta > 0 else StockMovement.MovementType.ADJUSTMENT
@@ -216,4 +279,5 @@ def adjust_variant_stock(variant_id: int, new_quantity: int, user=None, note: st
         note=note[:255],
         created_by=user,
     )
+    _alert_if_low_stock_crossed(variant, previous_quantity, movement)
     return variant

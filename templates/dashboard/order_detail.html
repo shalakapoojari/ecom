@@ -126,11 +126,33 @@
         <form method="post" action="{% url 'dashboard:order_refund' order.order_number %}" class="pt-3 border-t border-[#E7DFD3] space-y-2">
           {% csrf_token %}
           <h3 class="text-xs font-semibold uppercase text-stone-600">Issue Razorpay Refund</h3>
+          <input type="hidden" name="idempotency_key" value="{{ refund_request_key }}">
           <input type="number" step="0.01" name="amount" placeholder="Full amount (or partial)" class="w-full rounded border border-stone-300 px-2.5 py-1.5 text-xs">
           <input type="text" name="reason" placeholder="Reason for refund" class="w-full rounded border border-stone-300 px-2.5 py-1.5 text-xs">
-          <label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" name="restock" value="1"> Restock items</label>
+          <label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" name="restock" value="1"> Restock all remaining quantities</label>
+          <div class="space-y-1.5 border-t pt-2">
+            <p class="text-[11px] text-stone-500">Or enter quantities to restock for specific items:</p>
+            {% for item in order.items.all %}
+              <label class="flex items-center justify-between gap-2 text-xs">
+                <span>{{ item.product_name }} ({{ item.restocked_quantity }}/{{ item.quantity }} already restocked)</span>
+                <input type="number" min="0" max="{{ item.quantity }}" name="restock_qty_{{ item.id }}" class="w-16 rounded border border-stone-300 px-2 py-1" aria-label="Quantity to restock for {{ item.product_name }}">
+              </label>
+            {% endfor %}
+          </div>
           <button type="submit" class="w-full py-2 rounded-md bg-amber-700 text-white text-xs font-semibold">Process Refund</button>
         </form>
+      {% endif %}
+
+      {% if order.refunds.all %}
+        <div class="pt-3 border-t border-[#E7DFD3] space-y-2">
+          <h3 class="text-xs font-semibold uppercase text-stone-600">Refund History</h3>
+          {% for refund in order.refunds.all %}
+            <div class="text-xs flex justify-between gap-2">
+              <span>{{ refund.reason }} · {{ refund.created_at|date:"d M Y, h:i A" }}</span>
+              <strong>{{ refund.amount|inr }} · {{ refund.get_status_display }}</strong>
+            </div>
+          {% endfor %}
+        </div>
       {% endif %}
 
       {% if order.status in "AWAITING_PAYMENT,CONFIRMED,PROCESSING" %}

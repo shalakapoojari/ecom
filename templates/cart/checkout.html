@@ -13,7 +13,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {% for field in form %}
           <div class="{% if field.name in 'shipping_address_line_1 shipping_address_line_2 customer_notes' %}sm:col-span-2{% endif %}">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">{{ field.label }}</label>
+            <label for="{{ field.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">{{ field.label }}</label>
             {{ field }}
             {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
           </div>

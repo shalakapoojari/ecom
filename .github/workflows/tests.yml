@@ -1,0 +1,56 @@
+name: Django quality checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: shivaniarts
+          MYSQL_USER: shivaniarts
+          MYSQL_PASSWORD: shivaniarts
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Lint and format
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Test on MySQL with coverage
+        env: &django-env
+          SECRET_KEY: ci-only-not-a-secret-8Fh2K5mV9qW3zX6pR1cD
+          DEBUG: "False"
+          ALLOWED_HOSTS: testserver,localhost
+          CSRF_TRUSTED_ORIGINS: https://testserver
+          DATABASE_URL: mysql://shivaniarts:shivaniarts@127.0.0.1:3306/shivaniarts
+          RAZORPAY_KEY_ID: rzp_test_ci
+          RAZORPAY_KEY_SECRET: ci-only
+          RAZORPAY_WEBHOOK_SECRET: ci-only
+        run: |
+          coverage run --source=apps manage.py test --settings=config.settings.development
+          coverage report --fail-under=25
+      - name: Django deployment checks
+        env: *django-env
+        run: python manage.py check --deploy --fail-level WARNING --settings=config.settings.production
+      - name: Migration consistency
+        env: *django-env
+        run: python manage.py makemigrations --check --dry-run --settings=config.settings.production
+      - name: Dependency audit
+        run: pip-audit -r requirements-dev.txt

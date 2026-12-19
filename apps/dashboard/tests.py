@@ -5,6 +5,8 @@ from django.urls import reverse
 from apps.accounts.models import User
 from apps.catalog.models import Category, Product, ProductVariant
 from apps.orders.models import Order, OrderItem
+from apps.notifications.models import NotificationLog
+from apps.notifications.services import send_pending_notifications
 from apps.shipping.models import Shipment
 
 
@@ -22,6 +24,12 @@ class DashboardAndStorefrontTests(TestCase):
             email="cust@example.com",
             password="StrongPassword123!",
             role=User.Role.CUSTOMER,
+        )
+        self.support = User.objects.create_user(
+            username="support",
+            email="support@example.com",
+            password="StrongPassword123!",
+            role=User.Role.STAFF,
         )
         self.cat = Category.objects.create(name="Clutches")
         self.product = Product.objects.create(
@@ -44,11 +52,27 @@ class DashboardAndStorefrontTests(TestCase):
 
         self.client.force_login(self.customer)
         resp_cust = self.client.get(reverse("dashboard:overview"))
-        self.assertEqual(resp_cust.status_code, 302)
+        self.assertEqual(resp_cust.status_code, 403)
 
         self.client.force_login(self.owner)
+        self.assertTrue(self.owner.groups.filter(name="Owner").exists())
+        self.assertTrue(
+            self.owner.has_perm("core.access_dashboard"),
+            list(self.owner.groups.filter(name="Owner").first().permissions.values_list("content_type__app_label", "codename")),
+        )
         resp_owner = self.client.get(reverse("dashboard:overview"))
         self.assertEqual(resp_owner.status_code, 200)
+
+    def test_support_group_has_limited_dashboard_permissions(self):
+        self.assertTrue(self.support.groups.filter(name="Support").exists())
+        self.client.force_login(self.support)
+        self.assertEqual(self.client.get(reverse("dashboard:overview")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("dashboard:order_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("dashboard:site_settings")).status_code, 403)
+        self.assertEqual(
+            self.client.post(reverse("dashboard:order_refund", args=["SA-unknown"])).status_code,
+            403,
+        )
 
     def test_shipment_creation_sends_tracking_email(self):
         order = Order.objects.create(
@@ -75,20 +99,27 @@ class DashboardAndStorefrontTests(TestCase):
             line_total=self.variant.price,
         )
         self.client.force_login(self.owner)
-        resp = self.client.post(
-            reverse("dashboard:shipment_create", args=[order.order_number]),
-            {
-                "courier_name": "BlueDart",
-                "tracking_number": "BD123456789",
-                "tracking_url": "https://bluedart.com/track/BD123456789",
-                "status": Shipment.Status.SHIPPED,
-                "location": "Mumbai Hub",
-                "description": "Dispatched",
-            },
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            resp = self.client.post(
+                reverse("dashboard:shipment_create", args=[order.order_number]),
+                {
+                    "courier_name": "BlueDart",
+                    "tracking_number": "BD123456789",
+                    "tracking_url": "https://bluedart.com/track/BD123456789",
+                    "status": Shipment.Status.SHIPPED,
+                    "location": "Mumbai Hub",
+                    "description": "Dispatched",
+                },
+            )
         self.assertEqual(resp.status_code, 302)
         order.refresh_from_db()
         self.assertEqual(order.fulfillment_status, Order.FulfillmentStatus.SHIPPED)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(
+            NotificationLog.objects.filter(order=order, status=NotificationLog.Status.PENDING).count(),
+            1,
+        )
+        self.assertEqual(send_pending_notifications(), (1, 0))
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("BD123456789", mail.outbox[0].body)
 

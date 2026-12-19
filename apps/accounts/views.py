@@ -3,28 +3,33 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 from apps.accounts.forms import LoginForm, OTPVerifyForm, RegisterForm
 from apps.accounts.models import LoginOTP, User
 from apps.accounts.services import issue_login_otp, verify_login_otp
 from apps.notifications.services import send_otp_email
+from apps.cart.services import merge_guest_cart_into_user
+from apps.core.ratelimit import rate_limit
 
 PERSISTENT_SESSION_SECONDS = 60 * 60 * 24 * 30  # 30 days
 
 
-def _complete_login(request, user: User, next_url: str = ""):
+def _complete_login(request, user: User, next_url: str = "", pre_login_session_key: str | None = None):
     """Log user in with a persistent 30-day session."""
     login(request, user)
+    merge_guest_cart_into_user(user, pre_login_session_key)
     request.session.set_expiry(PERSISTENT_SESSION_SECONDS)
     messages.success(request, f"Welcome back, {user.first_name or user.username}.")
-    if next_url and next_url.startswith("/"):
+    if next_url and url_has_allowed_host_and_scheme(next_url, {request.get_host()}, require_https=request.is_secure()):
         return redirect(next_url)
     if user.is_dashboard_authorized:
         return redirect("dashboard:overview")
     return redirect("storefront:home")
 
 
+@rate_limit("login", 8, 900)
 def login_view(request):
     if request.user.is_authenticated:
         if request.user.is_dashboard_authorized:
@@ -32,7 +37,10 @@ def login_view(request):
         return redirect("storefront:home")
 
     form = LoginForm(request.POST or None)
-    next_url = request.GET.get("next") or request.POST.get("next") or ""
+    candidate_next = request.GET.get("next") or request.POST.get("next") or ""
+    next_url = candidate_next if url_has_allowed_host_and_scheme(
+        candidate_next, {request.get_host()}, require_https=request.is_secure()
+    ) else ""
 
     if request.method == "POST" and form.is_valid():
         user = form.cleaned_data["user"]
@@ -41,12 +49,14 @@ def login_view(request):
         request.session["pending_otp_user_id"] = user.id
         request.session["pending_otp_id"] = otp_obj.id
         request.session["pending_otp_next"] = next_url
+        request.session["pending_otp_session_key"] = request.session.session_key
         messages.info(request, f"A 6-digit verification code has been sent to {user.email}.")
         return redirect("accounts:verify_otp")
 
     return render(request, "accounts/login.html", {"form": form, "next": next_url})
 
 
+@rate_limit("otp-verify", 8, 900)
 def verify_otp_view(request):
     if request.user.is_authenticated:
         return redirect("storefront:home")
@@ -54,6 +64,8 @@ def verify_otp_view(request):
     user_id = request.session.get("pending_otp_user_id")
     otp_id = request.session.get("pending_otp_id")
     next_url = request.session.get("pending_otp_next", "")
+    pre_login_session_key = request.session.get("pending_otp_session_key")
+    is_registration = request.session.get("pending_otp_purpose") == "registration"
 
     if not user_id or not otp_id:
         messages.warning(request, "Please sign in to receive a verification code.")
@@ -69,9 +81,14 @@ def verify_otp_view(request):
     if request.method == "POST" and form.is_valid():
         ok, msg = verify_login_otp(otp_obj, form.cleaned_data["otp_code"])
         if ok:
-            for key in ("pending_otp_user_id", "pending_otp_id", "pending_otp_next"):
+            if not user.email_verified:
+                user.email_verified = True
+                user.save(update_fields=["email_verified"])
+            for key in ("pending_otp_user_id", "pending_otp_id", "pending_otp_next", "pending_otp_session_key", "pending_otp_purpose"):
                 request.session.pop(key, None)
-            return _complete_login(request, user, next_url)
+            if is_registration:
+                return _complete_login(request, user, "", pre_login_session_key)
+            return _complete_login(request, user, next_url, pre_login_session_key)
         messages.error(request, msg)
 
     return render(
@@ -82,6 +99,8 @@ def verify_otp_view(request):
 
 
 @require_POST
+@rate_limit("otp-resend-hour", 5, 3600)
+@rate_limit("otp-resend-cooldown", 1, 60)
 def resend_otp_view(request):
     user_id = request.session.get("pending_otp_user_id")
     user = User.objects.filter(pk=user_id, is_active=True).first() if user_id else None
@@ -96,6 +115,7 @@ def resend_otp_view(request):
     return redirect("accounts:verify_otp")
 
 
+@rate_limit("register", 5, 3600)
 def register_view(request):
     if request.user.is_authenticated:
         return redirect("storefront:home")
@@ -103,10 +123,14 @@ def register_view(request):
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        login(request, user)
-        request.session.set_expiry(PERSISTENT_SESSION_SECONDS)
-        messages.success(request, "Your Shivani Arts account has been created.")
-        return redirect("storefront:home")
+        otp_obj, raw_code = issue_login_otp(user)
+        send_otp_email(user, raw_code, purpose="Email Verification")
+        request.session["pending_otp_user_id"] = user.id
+        request.session["pending_otp_id"] = otp_obj.id
+        request.session["pending_otp_purpose"] = "registration"
+        request.session["pending_otp_session_key"] = request.session.session_key
+        messages.success(request, "Check your email for a code to verify your account.")
+        return redirect("accounts:verify_otp")
 
     return render(request, "accounts/register.html", {"form": form})
 

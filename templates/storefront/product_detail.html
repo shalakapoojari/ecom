@@ -19,16 +19,16 @@
     <div class="space-y-4">
       <div class="aspect-[4/5] bg-white border border-[#E7DFD3] rounded-xl overflow-hidden">
         {% if product.primary_image %}
-          <img id="main-product-image" src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+          <img id="main-product-image" src="{{ product.primary_image.image.url }}"{% if product.primary_image.srcset %} srcset="{{ product.primary_image.srcset }}" sizes="(max-width: 1024px) 100vw, 50vw"{% endif %} width="{{ product.primary_image.width|default:800 }}" height="{{ product.primary_image.height|default:1000 }}" fetchpriority="high" decoding="async" alt="{{ product.primary_image.alt_text|default:product.name }}" class="w-full h-full object-cover">
         {% else %}
           <div class="w-full h-full flex items-center justify-center text-stone-400">No Image Available</div>
         {% endif %}
       </div>
-      {% if product.images.count > 1 %}
+      {% if product.prefetched_images|length > 1 %}
         <div class="grid grid-cols-5 gap-3">
           {% for img in product.images.all %}
             <button type="button" onclick="document.getElementById('main-product-image').src='{{ img.image.url }}'" class="aspect-square rounded-lg overflow-hidden border border-[#E7DFD3] hover:border-[#6B1D2F] focus:outline-none">
-              <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="w-full h-full object-cover">
+              <img src="{{ img.image.url }}"{% if img.srcset %} srcset="{{ img.srcset }}" sizes="20vw"{% endif %} width="{{ img.width|default:400 }}" height="{{ img.height|default:500 }}" loading="lazy" decoding="async" alt="{{ img.alt_text|default:product.name }}" class="w-full h-full object-cover">
             </button>
           {% endfor %}
         </div>
@@ -55,6 +55,7 @@
         <form method="post" action="{% url 'cart:add' %}" class="space-y-5 pt-2 border-t border-[#E7DFD3]">
           {% csrf_token %}
           <input type="hidden" name="variant_id" id="selected-variant-id" value="{{ variants.0.id }}">
+          <div id="variant-axis-selectors" class="space-y-3"></div>
 
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-2">Select Option / Colour</label>
@@ -125,8 +126,11 @@
   {% endif %}
 </div>
 
+{{ variants_json|json_script:"variants-data" }}
+{{ variant_axes|json_script:"variant-axes-data" }}
 <script>
-  const VARIANTS = {{ variants_json|safe }};
+  const VARIANTS = JSON.parse(document.getElementById('variants-data').textContent);
+  const VARIANT_AXES = JSON.parse(document.getElementById('variant-axes-data').textContent);
   function formatINR(val) {
     const n = parseFloat(val);
     if (isNaN(n)) return '₹' + val;
@@ -138,6 +142,7 @@
     document.getElementById('selected-variant-id').value = v.id;
     document.getElementById('variant-price').textContent = formatINR(v.price);
     document.getElementById('variant-sku').textContent = v.sku;
+    document.querySelectorAll('.variant-axis').forEach(el => { if (v.option_values?.[el.dataset.axis]) el.value = v.option_values[el.dataset.axis]; });
 
     const cmp = document.getElementById('variant-compare-price');
     if (v.compare_at_price && parseFloat(v.compare_at_price) > parseFloat(v.price)) {
@@ -170,6 +175,24 @@
       el.classList.toggle('border-stone-300', !active);
     });
   }
+  const axisContainer = document.getElementById('variant-axis-selectors');
+  VARIANT_AXES.forEach(axis => {
+    const values = [...new Set(VARIANTS.map(v => v.option_values?.[axis.code]).filter(Boolean))];
+    if (values.length < 2) return;
+    const label = document.createElement('label');
+    label.textContent = axis.name;
+    label.className = 'block text-xs font-semibold uppercase tracking-wider text-stone-700';
+    const select = document.createElement('select');
+    select.className = 'variant-axis mt-1 w-full rounded-md border border-stone-300 px-3 py-2';
+    select.dataset.axis = axis.code;
+    values.forEach(value => { const option = document.createElement('option'); option.value = value; option.textContent = value; select.appendChild(option); });
+    select.addEventListener('change', () => {
+      const selected = Object.fromEntries([...document.querySelectorAll('.variant-axis')].map(el => [el.dataset.axis, el.value]));
+      const match = VARIANTS.find(v => Object.entries(selected).every(([key, value]) => v.option_values?.[key] === value));
+      if (match) selectVariant(match.id);
+    });
+    axisContainer.append(label, select);
+  });
   if (VARIANTS.length > 0) {
     selectVariant(VARIANTS[0].id);
   }

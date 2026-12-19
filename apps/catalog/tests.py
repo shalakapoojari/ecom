@@ -1,11 +1,16 @@
 from decimal import Decimal
-from django.test import TestCase
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from PIL import Image
 from apps.catalog.models import (
     AttributeDefinition,
     AttributeOption,
     Category,
     CategoryAttribute,
     Product,
+    ProductImage,
     ProductAttributeValue,
     ProductVariant,
 )
@@ -68,3 +73,23 @@ class CatalogModelTests(TestCase):
         product.is_archived = True
         product.save()
         self.assertFalse(Product.objects.filter(is_archived=False).exists())
+
+    def test_product_image_upload_generates_webp_derivatives(self):
+        category = Category.objects.create(name="Scarves")
+        product = Product.objects.create(name="Silk Scarf", category=category, base_price=Decimal("900.00"))
+        buffer = BytesIO()
+        Image.new("RGB", (900, 1200), color="#6B1D2F").save(buffer, format="JPEG")
+        image_bytes = buffer.getvalue()
+
+        with TemporaryDirectory() as media_root, override_settings(MEDIA_ROOT=media_root):
+            image = ProductImage.objects.create(
+                product=product,
+                image=SimpleUploadedFile("scarf.jpg", image_bytes, content_type="image/jpeg"),
+            )
+            image.refresh_from_db()
+            self.assertEqual((image.width, image.height), (900, 1200))
+            self.assertTrue(image.derivative_400)
+            self.assertTrue(image.derivative_800)
+            self.assertTrue(image.derivative_1600)
+            with image.derivative_400.open("rb") as derivative:
+                self.assertEqual(Image.open(derivative).format, "WEBP")

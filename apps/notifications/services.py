@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core import signing
 from django.core.mail import EmailMultiAlternatives
 from django.db import IntegrityError
+from django.db import connection, transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 from apps.notifications.models import NotificationLog
@@ -53,11 +54,17 @@ def dispatch_notification(
         log.save(update_fields=["status", "sent_at", "last_error", "updated_at"])
         return True
     except Exception as exc:
-        logger.exception("Failed sending notification %s to %s", log.id, log.recipient_email)
-        log.status = NotificationLog.Status.FAILED
+        logger.exception("Failed sending notification %s", log.id)
         log.retry_count += 1
+        if log.retry_count >= log.max_retries:
+            log.status = NotificationLog.Status.DEAD
+            log.next_retry_at = None
+        else:
+            log.status = NotificationLog.Status.PENDING
+            delay_minutes = min(5 * (2 ** (log.retry_count - 1)), 360)
+            log.next_retry_at = timezone.now() + timedelta(minutes=delay_minutes)
         log.last_error = str(exc)[:1000]
-        log.save(update_fields=["status", "retry_count", "last_error", "updated_at"])
+        log.save(update_fields=["status", "retry_count", "next_retry_at", "last_error", "updated_at"])
         return False
 
 
@@ -71,6 +78,7 @@ def _create_and_send_email(
     idempotency_key: str | None = None,
     redact_stored_body: bool = False,
     extra_headers: dict | None = None,
+    send_immediately: bool = False,
 ) -> NotificationLog | None:
     if idempotency_key and NotificationLog.objects.filter(idempotency_key=idempotency_key).exists():
         return None
@@ -99,12 +107,13 @@ def _create_and_send_email(
     except IntegrityError:
         return None
 
-    dispatch_notification(
-        log,
-        extra_headers=extra_headers,
-        override_body_text=body_text if redact_stored_body else None,
-        override_body_html=body_html if redact_stored_body else None,
-    )
+    if send_immediately:
+        dispatch_notification(
+            log,
+            extra_headers=extra_headers,
+            override_body_text=body_text if redact_stored_body else None,
+            override_body_html=body_html if redact_stored_body else None,
+        )
     return log
 
 
@@ -117,6 +126,7 @@ def send_otp_email(user, otp_code: str, purpose: str = "Sign-In") -> Notificatio
         base_tpl="emails/otp_login",
         context={"user": user, "otp_code": otp_code, "purpose": purpose},
         redact_stored_body=True,
+        send_immediately=True,
     )
 
 
@@ -171,6 +181,10 @@ def send_order_notification(
         context={"order": order, **(extra_context or {})},
         order=order,
         idempotency_key=idempotency_key,
+        send_immediately=event_type in {
+            NotificationLog.EventType.ORDER_CONFIRMATION,
+            NotificationLog.EventType.PAYMENT_FAILED,
+        },
     )
 
 
@@ -221,8 +235,9 @@ def notify_subscribers_new_product(product) -> int:
             base_tpl="emails/new_product",
             context={"user": user, "product": product, "unsubscribe_url": unsub_url},
             extra_headers={"List-Unsubscribe": f"<{unsub_url}>"},
+            idempotency_key=f"NEW_PRODUCT:{product.pk}:{user.pk}",
         )
-        if log and log.status == NotificationLog.Status.SENT:
+        if log:
             sent_count += 1
     return sent_count
 
@@ -261,26 +276,51 @@ def send_abandoned_cart_reminders(hours_threshold: int = 2) -> int:
             base_tpl="emails/abandoned_cart",
             context={"user": cart.user, "cart": cart, "items": items, "unsubscribe_url": unsub_url},
             extra_headers={"List-Unsubscribe": f"<{unsub_url}>"},
+            idempotency_key=f"ABANDONED_CART:{cart.pk}",
         )
         cart.abandoned_reminder_sent_at = timezone.now()
         cart.save(update_fields=["abandoned_reminder_sent_at", "updated_at"])
-        if log and log.status == NotificationLog.Status.SENT:
+        if log:
             sent_count += 1
     return sent_count
 
 
-def retry_failed_notifications() -> tuple[int, int]:
-    """Retry failed notifications that have not exceeded max_retries."""
-    pending_logs = NotificationLog.objects.filter(
-        status=NotificationLog.Status.FAILED,
-        retry_count__lt=3,
-    ).order_by("created_at")[:50]
+def send_pending_notifications(batch_size: int = 100) -> tuple[int, int]:
+    """Claim and send due notifications, recovering abandoned worker claims."""
+    now = timezone.now()
+    NotificationLog.objects.filter(
+        status=NotificationLog.Status.SENDING,
+        updated_at__lte=now - timedelta(minutes=15),
+    ).update(status=NotificationLog.Status.PENDING, next_retry_at=now)
+
+    with transaction.atomic():
+        queryset = NotificationLog.objects.filter(
+            status=NotificationLog.Status.PENDING,
+            next_retry_at__lte=now,
+        ).order_by("created_at", "id")
+        if connection.features.has_select_for_update:
+            queryset = queryset.select_for_update(
+                skip_locked=connection.features.has_select_for_update_skip_locked
+            )
+        logs = list(queryset[: max(1, min(batch_size, 1000))])
+        ids = [log.pk for log in logs]
+        if ids:
+            NotificationLog.objects.filter(pk__in=ids, status=NotificationLog.Status.PENDING).update(
+                status=NotificationLog.Status.SENDING,
+                updated_at=now,
+            )
+
     sent = 0
     failed = 0
-    for log in pending_logs:
-        if log.retry_count < log.max_retries:
-            if dispatch_notification(log):
-                sent += 1
-            else:
-                failed += 1
+    for log in logs:
+        log.status = NotificationLog.Status.SENDING
+        if dispatch_notification(log):
+            sent += 1
+        else:
+            failed += 1
     return sent, failed
+
+
+def retry_failed_notifications() -> tuple[int, int]:
+    """Compatibility wrapper; retryable failures are queued as PENDING."""
+    return send_pending_notifications()

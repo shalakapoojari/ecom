@@ -1,8 +1,12 @@
 from decimal import Decimal
-from django.test import TestCase
+from datetime import timedelta
+from django.db import connection, transaction
+from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from apps.catalog.models import Category, Product, ProductVariant
-from apps.inventory.models import StockMovement
-from apps.inventory.services import InsufficientStockError, deduct_stock_for_order, restock_for_order
+from apps.inventory.models import StockMovement, StockReservation
+from apps.inventory.services import InsufficientStockError, deduct_stock_for_order, release_expired_reservations, restock_for_order
 from apps.orders.models import Order, OrderItem
 
 
@@ -67,3 +71,38 @@ class InventoryServiceTests(TestCase):
             deduct_stock_for_order(order)
         self.variant.refresh_from_db()
         self.assertEqual(self.variant.stock_quantity, 3)
+
+    def test_expired_reservation_is_released_without_deducting_stock(self):
+        order = self._create_order(1)
+        reservation = StockReservation.objects.create(
+            order=order,
+            variant=self.variant,
+            quantity=1,
+            expires_at=timezone.now() - timedelta(minutes=1),
+        )
+
+        self.assertEqual(release_expired_reservations(), 1)
+        reservation.refresh_from_db()
+        self.variant.refresh_from_db()
+        self.assertEqual(reservation.status, StockReservation.Status.RELEASED)
+        self.assertEqual(self.variant.stock_quantity, 3)
+
+
+@skipUnlessDBFeature("has_select_for_update")
+class RowLockingBackendTests(TransactionTestCase):
+    """SQLite skips these checks because select_for_update is a no-op there."""
+
+    def test_mysql_executes_select_for_update(self):
+        category = Category.objects.create(name="Locking")
+        product = Product.objects.create(name="Locking Product", category=category, base_price=Decimal("10.00"))
+        variant = ProductVariant.objects.create(
+            product=product,
+            sku="LOCK-001",
+            name="Default",
+            price=Decimal("10.00"),
+            stock_quantity=1,
+        )
+        with CaptureQueriesContext(connection) as captured:
+            with transaction.atomic():
+                ProductVariant.objects.select_for_update().get(pk=variant.pk)
+        self.assertTrue(any("FOR UPDATE" in query["sql"].upper() for query in captured))

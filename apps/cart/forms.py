@@ -1,14 +1,34 @@
 """Guest and authenticated checkout form."""
 
 from django import forms
+from django.core.validators import RegexValidator
 
 INPUT_CLS = (
     "w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 "
     "focus:border-[#6B1D2F] focus:outline-none focus:ring-1 focus:ring-[#6B1D2F]"
 )
 
+INDIAN_STATES = [
+    ("Andhra Pradesh", "Andhra Pradesh"), ("Arunachal Pradesh", "Arunachal Pradesh"),
+    ("Assam", "Assam"), ("Bihar", "Bihar"), ("Chhattisgarh", "Chhattisgarh"),
+    ("Goa", "Goa"), ("Gujarat", "Gujarat"), ("Haryana", "Haryana"),
+    ("Himachal Pradesh", "Himachal Pradesh"), ("Jharkhand", "Jharkhand"),
+    ("Karnataka", "Karnataka"), ("Kerala", "Kerala"), ("Madhya Pradesh", "Madhya Pradesh"),
+    ("Maharashtra", "Maharashtra"), ("Manipur", "Manipur"), ("Meghalaya", "Meghalaya"),
+    ("Mizoram", "Mizoram"), ("Nagaland", "Nagaland"), ("Odisha", "Odisha"),
+    ("Punjab", "Punjab"), ("Rajasthan", "Rajasthan"), ("Sikkim", "Sikkim"),
+    ("Tamil Nadu", "Tamil Nadu"), ("Telangana", "Telangana"), ("Tripura", "Tripura"),
+    ("Uttar Pradesh", "Uttar Pradesh"), ("Uttarakhand", "Uttarakhand"),
+    ("West Bengal", "West Bengal"), ("Andaman and Nicobar Islands", "Andaman and Nicobar Islands"),
+    ("Chandigarh", "Chandigarh"), ("Dadra and Nagar Haveli and Daman and Diu", "Dadra and Nagar Haveli and Daman and Diu"),
+    ("Delhi", "Delhi"), ("Jammu and Kashmir", "Jammu and Kashmir"), ("Ladakh", "Ladakh"),
+    ("Lakshadweep", "Lakshadweep"), ("Puducherry", "Puducherry"),
+]
+
 
 class CheckoutForm(forms.Form):
+    coupon_code = forms.CharField(required=False, max_length=40, label="Coupon code")
+    accept_terms = forms.BooleanField(label="I agree to the Terms and Privacy Policy")
     customer_name = forms.CharField(
         max_length=150,
         label="Full Name",
@@ -21,7 +41,8 @@ class CheckoutForm(forms.Form):
     customer_phone = forms.CharField(
         max_length=20,
         label="Phone Number",
-        widget=forms.TextInput(attrs={"class": INPUT_CLS, "placeholder": "+91 98765 43210"}),
+        validators=[RegexValidator(r"^(?:\+?91[\s-]?)?[6-9]\d{9}$", "Enter a valid Indian mobile number.")],
+        widget=forms.TextInput(attrs={"class": INPUT_CLS, "placeholder": "+91 98765 43210", "autocomplete": "tel"}),
     )
     shipping_address_line_1 = forms.CharField(
         max_length=255,
@@ -42,7 +63,7 @@ class CheckoutForm(forms.Form):
     shipping_state = forms.CharField(
         max_length=100,
         label="State",
-        widget=forms.TextInput(attrs={"class": INPUT_CLS}),
+        widget=forms.Select(attrs={"class": INPUT_CLS}, choices=INDIAN_STATES),
     )
     shipping_postal_code = forms.CharField(
         max_length=20,

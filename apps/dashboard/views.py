@@ -1,8 +1,10 @@
 """Owner dashboard views at /dashboard/."""
 
 from decimal import Decimal, InvalidOperation
+import uuid
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -17,7 +19,8 @@ from apps.catalog.models import (
     ProductImage,
     ProductVariant,
 )
-from apps.core.decorators import owner_required
+from apps.catalog.querysets import product_card_queryset
+from apps.core.decorators import dashboard_permission_required
 from apps.core.models import SiteSettings
 from apps.core.validators import validate_and_sanitize_image
 from apps.dashboard.forms import (
@@ -47,9 +50,10 @@ from apps.payments.services import refund_payment
 from apps.shipping.models import Shipment
 from apps.shipping.services import add_shipment_event, create_or_update_shipment
 from apps.storefront.models import ContactInquiry, ContentPage, HeroBanner, HomepageSection
+from apps.storefront.models import SearchQuery
 
 
-@owner_required
+@dashboard_permission_required("core.access_dashboard")
 def overview(request):
     paid_orders = Order.objects.filter(payment_status=Order.PaymentStatus.PAID)
     revenue = paid_orders.aggregate(total=Sum("total_amount"))["total"] or Decimal("0.00")
@@ -75,13 +79,13 @@ def overview(request):
 
 # --- Products & Variants ---
 
-@owner_required
+@dashboard_permission_required("catalog.view_product")
 def product_list(request):
     q = (request.GET.get("q") or "").strip()
     show_archived = request.GET.get("archived") == "1"
     category_id = request.GET.get("category")
 
-    qs = Product.objects.select_related("category").prefetch_related("variants", "images")
+    qs = product_card_queryset(Product.objects.all())
     qs = qs.filter(is_archived=show_archived)
     if q:
         qs = qs.filter(Q(name__icontains=q) | Q(variants__sku__icontains=q)).distinct()
@@ -104,7 +108,7 @@ def product_list(request):
     )
 
 
-@owner_required
+@dashboard_permission_required("catalog.add_product")
 def product_create(request):
     form = ProductForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -127,7 +131,7 @@ def product_create(request):
     return render(request, "dashboard/product_form.html", {"form": form, "is_create": True})
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_product")
 def product_edit(request, pk: int):
     product = get_object_or_404(Product, pk=pk)
     form = ProductForm(request.POST or None, instance=product)
@@ -190,7 +194,7 @@ def product_edit(request, pk: int):
     )
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_product")
 @require_POST
 def product_archive_toggle(request, pk: int):
     product = get_object_or_404(Product, pk=pk)
@@ -203,7 +207,7 @@ def product_archive_toggle(request, pk: int):
     return redirect("dashboard:product_list")
 
 
-@owner_required
+@dashboard_permission_required("catalog.add_productvariant")
 @require_POST
 def variant_add(request, pk: int):
     product = get_object_or_404(Product, pk=pk)
@@ -219,7 +223,7 @@ def variant_add(request, pk: int):
     return redirect("dashboard:product_edit", pk=product.pk)
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_productvariant")
 @require_POST
 def variant_stock_update(request, pk: int):
     variant = get_object_or_404(ProductVariant, pk=pk)
@@ -232,7 +236,7 @@ def variant_stock_update(request, pk: int):
     return redirect("dashboard:product_edit", pk=variant.product_id)
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_productvariant")
 @require_POST
 def variant_archive_toggle(request, pk: int):
     variant = get_object_or_404(ProductVariant, pk=pk)
@@ -244,7 +248,7 @@ def variant_archive_toggle(request, pk: int):
     return redirect("dashboard:product_edit", pk=variant.product_id)
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_productimage")
 @require_POST
 def product_images_upload(request, pk: int):
     product = get_object_or_404(Product, pk=pk)
@@ -270,7 +274,7 @@ def product_images_upload(request, pk: int):
     return redirect("dashboard:product_edit", pk=product.pk)
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_productimage")
 @require_POST
 def product_image_set_primary(request, pk: int):
     img = get_object_or_404(ProductImage, pk=pk)
@@ -281,7 +285,7 @@ def product_image_set_primary(request, pk: int):
     return redirect("dashboard:product_edit", pk=img.product_id)
 
 
-@owner_required
+@dashboard_permission_required("catalog.delete_productimage")
 @require_POST
 def product_image_delete(request, pk: int):
     img = get_object_or_404(ProductImage, pk=pk)
@@ -293,13 +297,13 @@ def product_image_delete(request, pk: int):
 
 # --- Categories, Collections & Dynamic Attributes ---
 
-@owner_required
+@dashboard_permission_required("catalog.view_category")
 def category_list(request):
     categories = Category.objects.select_related("parent").annotate(product_count=Count("products")).order_by("display_order", "name")
     return render(request, "dashboard/category_list.html", {"categories": categories})
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_category")
 def category_edit(request, pk: int | None = None):
     category = get_object_or_404(Category, pk=pk) if pk else None
     form = CategoryForm(request.POST or None, request.FILES or None, instance=category)
@@ -333,13 +337,13 @@ def category_edit(request, pk: int | None = None):
     )
 
 
-@owner_required
+@dashboard_permission_required("catalog.view_collection")
 def collection_list(request):
     collections = Collection.objects.annotate(product_count=Count("products")).order_by("display_order", "name")
     return render(request, "dashboard/collection_list.html", {"collections": collections})
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_collection")
 def collection_edit(request, pk: int | None = None):
     collection = get_object_or_404(Collection, pk=pk) if pk else None
     form = CollectionForm(request.POST or None, request.FILES or None, instance=collection)
@@ -350,13 +354,13 @@ def collection_edit(request, pk: int | None = None):
     return render(request, "dashboard/collection_form.html", {"form": form, "collection": collection})
 
 
-@owner_required
+@dashboard_permission_required("catalog.view_attributedefinition")
 def attribute_list(request):
     attributes = AttributeDefinition.objects.prefetch_related("options").order_by("name")
     return render(request, "dashboard/attribute_list.html", {"attributes": attributes})
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_attributedefinition")
 def attribute_edit(request, pk: int | None = None):
     attr = get_object_or_404(AttributeDefinition, pk=pk) if pk else None
     form = AttributeDefinitionForm(request.POST or None, instance=attr)
@@ -379,7 +383,7 @@ def attribute_edit(request, pk: int | None = None):
 
 # --- Orders & Shipping ---
 
-@owner_required
+@dashboard_permission_required("orders.view_order")
 def order_list(request):
     q = (request.GET.get("q") or "").strip()
     status_filter = request.GET.get("status") or ""
@@ -414,7 +418,7 @@ def order_list(request):
     )
 
 
-@owner_required
+@dashboard_permission_required("orders.view_order")
 def order_detail(request, order_number: str):
     order = get_object_or_404(
         Order.objects.prefetch_related("items", "payments", "refunds", "events__actor", "shipments__events", "notifications"),
@@ -429,11 +433,12 @@ def order_detail(request, order_number: str):
             "order": order,
             "shipment_form": shipment_form,
             "event_form": event_form,
+            "refund_request_key": uuid.uuid4().hex,
         },
     )
 
 
-@owner_required
+@dashboard_permission_required("orders.change_order")
 @require_POST
 def order_transition(request, order_number: str):
     order = get_object_or_404(Order, order_number=order_number)
@@ -447,18 +452,33 @@ def order_transition(request, order_number: str):
     return redirect("dashboard:order_detail", order_number=order.order_number)
 
 
-@owner_required
+@dashboard_permission_required("payments.add_refund")
 @require_POST
 def order_refund(request, order_number: str):
     order = get_object_or_404(Order, order_number=order_number)
     raw_amount = (request.POST.get("amount") or "").strip()
     reason = (request.POST.get("reason") or "Refunded by owner").strip()
     restock = request.POST.get("restock") == "1"
+    restock_items = {
+        key.removeprefix("restock_qty_"): value
+        for key, value in request.POST.items()
+        if key.startswith("restock_qty_") and value.strip()
+    }
     try:
         amount = Decimal(raw_amount) if raw_amount else None
-        refund_obj = refund_payment(order, amount=amount, reason=reason, user=request.user, restock=restock)
+        refund_obj = refund_payment(
+            order,
+            amount=amount,
+            reason=reason,
+            user=request.user,
+            restock=restock,
+            restock_items=restock_items,
+            idempotency_key=request.POST.get("idempotency_key") or None,
+        )
         if refund_obj.status == refund_obj.Status.PROCESSED:
             messages.success(request, f"Refund of ₹{refund_obj.amount} processed.")
+        elif refund_obj.status == refund_obj.Status.PENDING:
+            messages.info(request, f"Refund of ₹{refund_obj.amount} submitted and is awaiting Razorpay processing.")
         else:
             messages.error(request, "Refund failed via Razorpay. Check logs and alerts.")
     except (InvalidOperation, ValueError) as exc:
@@ -466,16 +486,18 @@ def order_refund(request, order_number: str):
     return redirect("dashboard:order_detail", order_number=order.order_number)
 
 
-@owner_required
+@dashboard_permission_required("orders.change_order")
 @require_POST
 def order_cancel(request, order_number: str):
     order = get_object_or_404(Order, order_number=order_number)
     try:
         cancel_order(order, user=request.user, reason="Cancelled via owner dashboard")
-        send_order_notification(
-            order,
-            NotificationLog.EventType.ORDER_CANCELLED,
-            idempotency_key=f"ORDER_CANCELLED:{order.id}",
+        transaction.on_commit(
+            lambda: send_order_notification(
+                order,
+                NotificationLog.EventType.ORDER_CANCELLED,
+                idempotency_key=f"ORDER_CANCELLED:{order.id}",
+            )
         )
         messages.info(request, f"Order {order.order_number} cancelled and stock restored (if deducted).")
     except InvalidOrderTransitionError as exc:
@@ -483,7 +505,7 @@ def order_cancel(request, order_number: str):
     return redirect("dashboard:order_detail", order_number=order.order_number)
 
 
-@owner_required
+@dashboard_permission_required("shipping.add_shipment")
 @require_POST
 def shipment_create(request, order_number: str):
     order = get_object_or_404(Order, order_number=order_number)
@@ -505,7 +527,7 @@ def shipment_create(request, order_number: str):
     return redirect("dashboard:order_detail", order_number=order.order_number)
 
 
-@owner_required
+@dashboard_permission_required("shipping.change_shipment")
 @require_POST
 def shipment_event_add(request, pk: int):
     shipment = get_object_or_404(Shipment, pk=pk)
@@ -524,14 +546,14 @@ def shipment_event_add(request, pk: int):
 
 # --- Homepage Builder, Settings, Pages & Notifications ---
 
-@owner_required
+@dashboard_permission_required("storefront.view_herobanner")
 def homepage_builder(request):
     banners = HeroBanner.objects.order_by("display_order", "-created_at")
     sections = HomepageSection.objects.select_related("category", "collection").order_by("display_order", "id")
     return render(request, "dashboard/homepage_builder.html", {"banners": banners, "sections": sections})
 
 
-@owner_required
+@dashboard_permission_required("storefront.change_herobanner")
 def banner_edit(request, pk: int | None = None):
     banner = get_object_or_404(HeroBanner, pk=pk) if pk else None
     form = HeroBannerForm(request.POST or None, request.FILES or None, instance=banner)
@@ -542,7 +564,7 @@ def banner_edit(request, pk: int | None = None):
     return render(request, "dashboard/generic_form.html", {"form": form, "title": "Hero Banner", "back_url": "dashboard:homepage_builder"})
 
 
-@owner_required
+@dashboard_permission_required("storefront.change_homepagesection")
 def section_edit(request, pk: int | None = None):
     section = get_object_or_404(HomepageSection, pk=pk) if pk else None
     form = HomepageSectionForm(request.POST or None, request.FILES or None, instance=section)
@@ -553,7 +575,7 @@ def section_edit(request, pk: int | None = None):
     return render(request, "dashboard/generic_form.html", {"form": form, "title": "Homepage Section", "back_url": "dashboard:homepage_builder"})
 
 
-@owner_required
+@dashboard_permission_required("core.change_sitesettings")
 def site_settings_edit(request):
     settings_obj = SiteSettings.get_solo()
     form = SiteSettingsForm(request.POST or None, instance=settings_obj)
@@ -564,14 +586,14 @@ def site_settings_edit(request):
     return render(request, "dashboard/generic_form.html", {"form": form, "title": "Store Settings", "back_url": "dashboard:overview"})
 
 
-@owner_required
+@dashboard_permission_required("storefront.view_contentpage")
 def page_list(request):
     pages = ContentPage.objects.order_by("title")
     inquiries = ContactInquiry.objects.order_by("-created_at")[:25]
     return render(request, "dashboard/page_list.html", {"pages": pages, "inquiries": inquiries})
 
 
-@owner_required
+@dashboard_permission_required("storefront.change_contentpage")
 def page_edit(request, pk: int | None = None):
     page = get_object_or_404(ContentPage, pk=pk) if pk else None
     form = ContentPageForm(request.POST or None, instance=page)
@@ -582,13 +604,28 @@ def page_edit(request, pk: int | None = None):
     return render(request, "dashboard/generic_form.html", {"form": form, "title": "Content Page", "back_url": "dashboard:page_list"})
 
 
-@owner_required
+@dashboard_permission_required("notifications.view_notificationlog")
 def notification_list(request):
     logs = NotificationLog.objects.select_related("order").order_by("-created_at")[:100]
     return render(request, "dashboard/notification_list.html", {"logs": logs})
 
 
-@owner_required
+@dashboard_permission_required("storefront.view_searchquery")
+def search_insights(request):
+    zero_result_searches = SearchQuery.objects.filter(result_count=0)[:100]
+    popular_searches = (
+        SearchQuery.objects.values("query")
+        .annotate(search_count=Count("id"))
+        .order_by("-search_count", "query")[:50]
+    )
+    return render(
+        request,
+        "dashboard/search_insights.html",
+        {"zero_result_searches": zero_result_searches, "popular_searches": popular_searches},
+    )
+
+
+@dashboard_permission_required("notifications.change_notificationlog")
 @require_POST
 def notification_retry_all(request):
     sent, failed = retry_failed_notifications()
@@ -596,7 +633,7 @@ def notification_retry_all(request):
     return redirect("dashboard:notification_list")
 
 
-@owner_required
+@dashboard_permission_required("catalog.change_product")
 @require_POST
 def product_notify_subscribers(request, pk: int):
     product = get_object_or_404(Product, pk=pk)
@@ -605,7 +642,7 @@ def product_notify_subscribers(request, pk: int):
     return redirect("dashboard:product_edit", pk=product.pk)
 
 
-@owner_required
+@dashboard_permission_required("notifications.change_notificationlog")
 @require_POST
 def notification_send_abandoned_carts(request):
     sent_count = send_abandoned_cart_reminders(hours_threshold=2)

@@ -18,6 +18,7 @@ from apps.payments.services import (
     record_payment_failure,
     verify_razorpay_signature,
     verify_webhook_signature,
+    get_razorpay_client,
 )
 
 logger = logging.getLogger(__name__)
@@ -45,11 +46,19 @@ def razorpay_callback(request):
         return redirect("orders:pay", order_number=order.order_number)
 
     try:
+        captured_payment = get_razorpay_client().payment.fetch(rzp_payment_id)
         confirm_payment_success(
             razorpay_order_id=rzp_order_id,
             razorpay_payment_id=rzp_payment_id,
             razorpay_signature=rzp_signature,
+            captured_amount_paise=int(captured_payment.get("amount", 0)),
+            captured_currency=captured_payment.get("currency", ""),
+            raw_payload=captured_payment,
         )
+        order.refresh_from_db()
+        if order.payment_status != Order.PaymentStatus.PAID:
+            messages.error(request, "Payment details did not match this order. Our team has been alerted.")
+            return redirect("orders:confirmation", order_number=order.order_number)
         allowed = set(request.session.get("order_tokens", []))
         allowed.add(str(order.access_token))
         request.session["order_tokens"] = list(allowed)

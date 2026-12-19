@@ -83,6 +83,9 @@ class Refund(TimeStampedModel):
         blank=True,
     )
     raw_response = models.JSONField(default=dict, blank=True)
+    idempotency_key = models.CharField(max_length=160, null=True, blank=True, unique=True)
+    restock_all = models.BooleanField(default=False)
+    restock_items = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

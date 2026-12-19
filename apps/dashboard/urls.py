@@ -47,6 +47,7 @@ urlpatterns = [
     path("pages/new/", views.page_edit, name="page_create"),
     path("pages/<int:pk>/edit/", views.page_edit, name="page_edit"),
     path("notifications/", views.notification_list, name="notification_list"),
+    path("search-insights/", views.search_insights, name="search_insights"),
     path("notifications/retry/", views.notification_retry_all, name="notification_retry_all"),
     path("notifications/abandoned-carts/", views.notification_send_abandoned_carts, name="notification_send_abandoned_carts"),
 ]

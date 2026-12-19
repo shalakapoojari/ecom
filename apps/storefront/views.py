@@ -2,9 +2,10 @@
 
 import json
 from django import forms
+from django.core.cache import cache
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Min, Q
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from apps.catalog.models import (
     AttributeDefinition,
@@ -13,7 +14,12 @@ from apps.catalog.models import (
     Product,
     ProductAttributeValue,
 )
+from apps.catalog.querysets import product_card_queryset
+from apps.core.cache_keys import HOMEPAGE_DATA_KEY
+from apps.storefront.search import search_products
 from apps.storefront.models import ContactInquiry, ContentPage, HeroBanner, HomepageSection
+from apps.core.ratelimit import rate_limit
+from apps.notifications.services import send_owner_alert
 
 
 class ContactForm(forms.ModelForm):
@@ -30,15 +36,19 @@ class ContactForm(forms.ModelForm):
 
 
 def _active_products_qs():
-    return (
-        Product.objects.filter(is_active=True, is_archived=False)
-        .select_related("category")
-        .prefetch_related("images", "variants")
-    )
+    return product_card_queryset(Product.objects.filter(is_active=True, is_archived=False))
 
 
 def home(request):
-    banners = HeroBanner.objects.filter(is_active=True).order_by("display_order", "-created_at")
+    context = cache.get(HOMEPAGE_DATA_KEY)
+    if context is None:
+        context = _build_home_context()
+        cache.set(HOMEPAGE_DATA_KEY, context, timeout=300)
+    return render(request, "storefront/home.html", context)
+
+
+def _build_home_context():
+    hero_banner = HeroBanner.objects.filter(is_active=True).order_by("display_order", "-created_at").first()
     sections = HomepageSection.objects.filter(is_active=True).select_related("category", "collection").order_by("display_order", "id")
 
     resolved_sections = []
@@ -65,19 +75,15 @@ def home(request):
         extra = list(_active_products_qs().exclude(id__in=existing_ids).order_by("-created_at")[: 4 - len(showcase_products)])
         showcase_products.extend(extra)
 
-    return render(
-        request,
-        "storefront/home.html",
-        {
-            "banners": banners,
-            "resolved_sections": resolved_sections,
-            "showcase_products": showcase_products,
-        },
-    )
+    return {
+        "hero_banner": hero_banner,
+        "resolved_sections": resolved_sections,
+        "showcase_products": showcase_products,
+    }
 
 
 def _filtered_shop_context(request, category: Category | None = None, collection: Collection | None = None):
-    qs = _active_products_qs()
+    qs = Product.objects.filter(is_active=True, is_archived=False)
     q = (request.GET.get("q") or "").strip()
     sort = request.GET.get("sort") or "newest"
     cat_slug = request.GET.get("category") or ""
@@ -95,14 +101,6 @@ def _filtered_shop_context(request, category: Category | None = None, collection
     elif col_slug:
         qs = qs.filter(collections__slug=col_slug, collections__is_active=True)
 
-    if q:
-        qs = qs.filter(
-            Q(name__icontains=q)
-            | Q(short_description__icontains=q)
-            | Q(description__icontains=q)
-            | Q(category__name__icontains=q)
-        )
-
     # Dynamic filterable attributes (attr_<code)
     filter_attrs = list(
         AttributeDefinition.objects.filter(is_filterable=True, data_type=AttributeDefinition.DataType.SELECT)
@@ -116,12 +114,16 @@ def _filtered_shop_context(request, category: Category | None = None, collection
             active_attr_filters[attr.code] = int(opt_id)
             qs = qs.filter(attribute_values__attribute=attr, attribute_values__selected_option_id=int(opt_id))
 
-    qs = qs.distinct().annotate(min_var_price=Min("variants__price"))
-    if sort == "price_asc":
-        qs = qs.order_by("min_var_price", "base_price")
-    elif sort == "price_desc":
-        qs = qs.order_by("-min_var_price", "-base_price")
+    qs = qs.distinct()
+    if q:
+        qs = search_products(q, queryset=qs)
     else:
+        qs = product_card_queryset(qs)
+    if sort == "price_asc":
+        qs = qs.order_by("min_price", "base_price")
+    elif sort == "price_desc":
+        qs = qs.order_by("-min_price", "-base_price")
+    elif not q:
         qs = qs.order_by("-created_at")
 
     paginator = Paginator(qs, 12)
@@ -146,7 +148,11 @@ def shop(request):
 
 
 def category_detail(request, slug: str):
-    category = get_object_or_404(Category, slug=slug, is_active=True)
+    category = get_object_or_404(
+        Category.objects.select_related("parent", "parent__parent", "parent__parent__parent", "parent__parent__parent__parent"),
+        slug=slug,
+        is_active=True,
+    )
     return render(request, "storefront/shop.html", _filtered_shop_context(request, category=category))
 
 
@@ -157,8 +163,8 @@ def collection_detail(request, slug: str):
 
 def product_detail(request, slug: str):
     product = get_object_or_404(
-        Product.objects.select_related("category").prefetch_related(
-            "collections", "images", "variants", "attribute_values__attribute", "attribute_values__selected_option"
+        product_card_queryset(Product.objects.filter(is_active=True, is_archived=False)).prefetch_related(
+            "collections", "attribute_values__attribute", "attribute_values__selected_option"
         ),
         slug=slug,
         is_active=True,
@@ -176,12 +182,13 @@ def product_detail(request, slug: str):
             "compare_at_price": str(v.compare_at_price) if v.compare_at_price else None,
             "stock": v.stock_quantity,
             "in_stock": v.is_in_stock,
+            "option_values": v.option_values,
         }
         for v in variants
     ]
     attributes = [
         {"name": pav.attribute.name, "value": pav.display_value}
-        for pav in product.attribute_values.select_related("attribute", "selected_option")
+        for pav in product.attribute_values.all()
         if pav.display_value
     ]
     related_products = list(
@@ -198,6 +205,11 @@ def product_detail(request, slug: str):
             "product": product,
             "variants": variants,
             "variants_json": json.dumps(variant_payload),
+            "variant_axes": [
+                {"code": link.attribute.code, "name": link.attribute.name}
+                for link in product.category.category_attributes.all()
+                if link.attribute.is_variant_axis
+            ],
             "attributes": attributes,
             "related_products": related_products,
         },
@@ -209,10 +221,18 @@ def about_us(request):
     return render(request, "storefront/about.html", {"page": page})
 
 
+@rate_limit("contact", 5, 3600)
 def contact_us(request):
     form = ContactForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        inquiry = form.save()
+        transaction.on_commit(
+            lambda: send_owner_alert(
+                f"New contact inquiry: {inquiry.subject}",
+                f"{inquiry.name} ({inquiry.email}) submitted a contact inquiry: {inquiry.message[:1000]}",
+                idempotency_key=f"CONTACT_INQUIRY:{inquiry.pk}",
+            )
+        )
         messages.success(request, "Thank you for reaching out. Our team will respond shortly.")
         return redirect("storefront:contact")
     return render(request, "storefront/contact.html", {"form": form})

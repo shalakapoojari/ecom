@@ -1,6 +1,8 @@
 """Development settings for Shivani Arts."""
 
 from .base import *  # noqa: F401, F403
+import importlib.util
+import sys
 
 DEBUG = True
 
@@ -16,3 +18,13 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+TESTING = "test" in sys.argv
+if not TESTING and importlib.util.find_spec("debug_toolbar"):
+    INSTALLED_APPS += ["debug_toolbar"]
+    MIDDLEWARE = ["debug_toolbar.middleware.DebugToolbarMiddleware", *MIDDLEWARE]
+    INTERNAL_IPS = ["127.0.0.1"]
+
+if not TESTING and importlib.util.find_spec("django_nplus1"):
+    INSTALLED_APPS += ["django_nplus1"]
+    MIDDLEWARE = [*MIDDLEWARE, "django_nplus1.NPlus1Middleware"]

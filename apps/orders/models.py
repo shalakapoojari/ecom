@@ -116,12 +116,22 @@ class Order(TimeStampedModel):
     delivered_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
     cancel_reason = models.CharField(max_length=255, blank=True)
+    utm_source = models.CharField(max_length=150, blank=True)
+    utm_medium = models.CharField(max_length=150, blank=True)
+    utm_campaign = models.CharField(max_length=150, blank=True)
+    referrer = models.URLField(max_length=500, blank=True)
+    terms_accepted = models.BooleanField(default=False)
+    utm_source = models.CharField(max_length=150, blank=True)
+    utm_medium = models.CharField(max_length=150, blank=True)
+    utm_campaign = models.CharField(max_length=150, blank=True)
+    referrer = models.URLField(max_length=500, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["status", "created_at"]),
             models.Index(fields=["payment_status", "fulfillment_status"]),
+            models.Index(fields=["user", "created_at"], name="order_user_created_idx"),
         ]
 
     @property
@@ -170,7 +180,14 @@ class OrderItem(TimeStampedModel):
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0.00"))],
     )
+    restocked_quantity = models.PositiveIntegerField(default=0)
     image_url_snapshot = models.CharField(max_length=500, blank=True)
+    hsn_code_snapshot = models.CharField(max_length=8, blank=True)
+    gst_rate_snapshot = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
+    taxable_value = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    cgst_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    sgst_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    igst_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
 
     def __str__(self) -> str:
         return f"{self.order.order_number} | {self.product_name} ({self.sku}) x {self.quantity}"
@@ -195,3 +212,34 @@ class OrderEvent(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.order.order_number} | {self.event_type}: {self.message}"
+
+
+class Coupon(TimeStampedModel):
+    """Time-bounded percentage or fixed discount with race-safe redemption caps."""
+
+    code = models.CharField(max_length=40, unique=True)
+    percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    fixed_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    minimum_order = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    maximum_discount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    usage_limit = models.PositiveIntegerField(null=True, blank=True)
+    per_user_limit = models.PositiveIntegerField(default=1)
+    first_order_only = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=(models.Q(percent__isnull=False, fixed_amount__isnull=True) | models.Q(percent__isnull=True, fixed_amount__isnull=False)), name="coupon_one_discount_type"),
+            models.CheckConstraint(condition=(models.Q(percent__isnull=True) | models.Q(percent__gte=0, percent__lte=100)), name="coupon_percent_range"),
+            models.CheckConstraint(condition=(models.Q(fixed_amount__isnull=True) | models.Q(fixed_amount__gt=0)), name="coupon_fixed_positive"),
+        ]
+
+
+class CouponRedemption(TimeStampedModel):
+    coupon = models.ForeignKey(Coupon, on_delete=models.PROTECT, related_name="redemptions")
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="coupon_redemption")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    email = models.EmailField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
