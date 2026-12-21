@@ -2,30 +2,30 @@
 {% block title %}Search Insights | Shivani Arts{% endblock %}
 {% block page_heading %}Search Insights{% endblock %}
 {% block content %}
-<div class="p-6 space-y-8">
-  <section class="bg-white border border-[#E7DFD3] rounded-lg p-5">
-    <h2 class="font-semibold text-[#14213D]">Zero-result searches</h2>
-    <p class="text-sm text-stone-500 mt-1">Recent searches that did not find a matching product.</p>
-    <div class="overflow-x-auto mt-4">
-      <table class="w-full text-sm text-left">
-        <thead><tr class="text-stone-500 border-b"><th class="py-2">Search</th><th>When</th></tr></thead>
+<div class="sa-u-0478c89a1 sa-u-793f9e26e">
+  <section class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5f22e64f2 sa-u-c07e54fd1">
+    <h2 class="sa-u-e83a7042b sa-u-f63399dab">Zero-result searches</h2>
+    <p class="sa-u-fc7473ca0 sa-u-e71756fa5 sa-u-b6b02c0eb">Recent searches that did not find a matching product.</p>
+    <div class="sa-u-1384f66f4 sa-u-0ab866722">
+      <table class="sa-u-6da6a3c3f sa-u-fc7473ca0 sa-u-2eba0d65d">
+        <thead><tr class="sa-u-e71756fa5 sa-u-65fdbade2"><th class="sa-u-03b4dd7f1">Search</th><th>When</th></tr></thead>
         <tbody>
           {% for entry in zero_result_searches %}
-            <tr class="border-b border-stone-100"><td class="py-2">{{ entry.query }}</td><td>{{ entry.created_at }}</td></tr>
-          {% empty %}<tr><td class="py-4 text-stone-500" colspan="2">No zero-result searches recorded.</td></tr>{% endfor %}
+            <tr class="sa-u-65fdbade2 sa-u-dca2c5897"><td class="sa-u-03b4dd7f1">{{ entry.query }}</td><td>{{ entry.created_at }}</td></tr>
+          {% empty %}<tr><td class="sa-u-cb11fec3b sa-u-e71756fa5" colspan="2">No zero-result searches recorded.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
   </section>
-  <section class="bg-white border border-[#E7DFD3] rounded-lg p-5">
-    <h2 class="font-semibold text-[#14213D]">Most frequent searches</h2>
-    <div class="overflow-x-auto mt-4">
-      <table class="w-full text-sm text-left">
-        <thead><tr class="text-stone-500 border-b"><th class="py-2">Search</th><th>Searches</th></tr></thead>
+  <section class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5f22e64f2 sa-u-c07e54fd1">
+    <h2 class="sa-u-e83a7042b sa-u-f63399dab">Most frequent searches</h2>
+    <div class="sa-u-1384f66f4 sa-u-0ab866722">
+      <table class="sa-u-6da6a3c3f sa-u-fc7473ca0 sa-u-2eba0d65d">
+        <thead><tr class="sa-u-e71756fa5 sa-u-65fdbade2"><th class="sa-u-03b4dd7f1">Search</th><th>Searches</th></tr></thead>
         <tbody>
           {% for entry in popular_searches %}
-            <tr class="border-b border-stone-100"><td class="py-2">{{ entry.query }}</td><td>{{ entry.search_count }}</td></tr>
-          {% empty %}<tr><td class="py-4 text-stone-500" colspan="2">No searches recorded.</td></tr>{% endfor %}
+            <tr class="sa-u-65fdbade2 sa-u-dca2c5897"><td class="sa-u-03b4dd7f1">{{ entry.query }}</td><td>{{ entry.search_count }}</td></tr>
+          {% empty %}<tr><td class="sa-u-cb11fec3b sa-u-e71756fa5" colspan="2">No searches recorded.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>

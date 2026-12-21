@@ -2,53 +2,53 @@
 {% load core_tags %}
 {% block page_heading %}{% if is_create %}New Product{% else %}Edit: {{ product.name }}{% endif %}{% endblock %}
 {% block content %}
-<div class="space-y-8 max-w-5xl">
+<div class="sa-u-793f9e26e sa-u-5f6f30318">
   <!-- Product Core Details + Dynamic Category Attributes -->
-  <form method="post" enctype="multipart/form-data" class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-5">
+  <form method="post" enctype="multipart/form-data" class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-b43b4c086">
     {% csrf_token %}
-    <h2 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2">Product Details</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-65fdbade2 sa-u-44285efe1 sa-u-f4cc511ff">Product Details</h2>
+    <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-e4d6f343b sa-u-0c3bc9856">
       {% for field in form %}
-        <div class="{% if field.name in 'description meta_description collections' %}md:col-span-2{% endif %}">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">{{ field.label }}</label>
+        <div class="{% if field.name in 'description meta_description collections' %}sa-u-eea04c60c{% endif %}">
+          <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08 sa-u-65281709d">{{ field.label }}</label>
           {{ field }}
-          {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+          {% if field.errors %}<p class="sa-u-359090c2d sa-u-421d45812 sa-u-b6b02c0eb">{{ field.errors.0 }}</p>{% endif %}
         </div>
       {% endfor %}
       {% if is_create %}
-        <div class="md:col-span-2">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">Product Images (select multiple)</label>
-          <input type="file" name="images" multiple accept="image/*" class="text-sm">
+        <div class="sa-u-eea04c60c">
+          <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08 sa-u-65281709d">Product Images (select multiple)</label>
+          <input type="file" name="images" multiple accept="image/*" class="sa-u-fc7473ca0">
         </div>
       {% endif %}
     </div>
 
     {% if not is_create and attr_rows %}
-      <h3 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2 pt-4">Category Attributes ({{ product.category.name }})</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <h3 class="sa-u-e83a7042b sa-u-f63399dab sa-u-65fdbade2 sa-u-44285efe1 sa-u-f4cc511ff sa-u-173fa8f06">Category Attributes ({{ product.category.name }})</h3>
+      <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-e4d6f343b sa-u-0c3bc9856">
         {% for row in attr_rows %}
           {% with attr=row.definition cur=row.current %}
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">
+            <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08 sa-u-65281709d">
               {{ attr.name }}{% if attr.unit %} ({{ attr.unit }}){% endif %}
             </label>
             {% if attr.data_type == "SELECT" %}
-              <select name="attr_{{ attr.id }}" class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+              <select name="attr_{{ attr.id }}" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
                 <option value="">-- Select --</option>
                 {% for opt in attr.options.all %}
                   <option value="{{ opt.id }}" {% if cur and cur.selected_option_id == opt.id %}selected{% endif %}>{{ opt.value }}</option>
                 {% endfor %}
               </select>
             {% elif attr.data_type == "BOOLEAN" %}
-              <select name="attr_{{ attr.id }}" class="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+              <select name="attr_{{ attr.id }}" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
                 <option value="">--</option>
                 <option value="true" {% if cur and cur.value_boolean is True %}selected{% endif %}>Yes</option>
                 <option value="false" {% if cur and cur.value_boolean is False %}selected{% endif %}>No</option>
               </select>
             {% elif attr.data_type == "NUMBER" %}
-              <input type="number" step="0.01" name="attr_{{ attr.id }}" value="{{ cur.value_number|default:'' }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm">
+              <input type="number" step="0.01" name="attr_{{ attr.id }}" value="{{ cur.value_number|default:'' }}" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
             {% else %}
-              <input type="text" name="attr_{{ attr.id }}" value="{{ cur.value_text|default:'' }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm">
+              <input type="text" name="attr_{{ attr.id }}" value="{{ cur.value_text|default:'' }}" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
             {% endif %}
           </div>
           {% endwith %}
@@ -56,100 +56,100 @@
       </div>
     {% endif %}
 
-    <div class="flex flex-wrap items-center gap-3 pt-2">
-      <button type="submit" class="px-6 py-2.5 rounded-md bg-[#6B1D2F] text-white text-sm font-semibold hover:bg-[#541524]">Save Product</button>
-      <a href="{% url 'dashboard:product_list' %}" class="px-4 py-2.5 rounded-md border border-stone-300 text-sm">Back</a>
+    <div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-1004c0c39 sa-u-f46b61a9b">
+      <button type="submit" class="sa-u-f92d02360 sa-u-e7ee55ac7 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-fc7473ca0 sa-u-e83a7042b sa-u-75634c1f0">Save Product</button>
+      <a href="{% url 'dashboard:product_list' %}" class="sa-u-f0faeb26d sa-u-e7ee55ac7 sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-fc7473ca0">Back</a>
     </div>
   </form>
 
   {% if not is_create %}
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-c07e54fd1 sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-0c3bc9856">
       <div>
-        <h3 class="font-semibold text-[#14213D] text-sm">Announce New Arrival via Email</h3>
-        <p class="text-xs text-stone-500">Send an email announcement for this product to all opted-in customers.</p>
+        <h3 class="sa-u-e83a7042b sa-u-f63399dab sa-u-fc7473ca0">Announce New Arrival via Email</h3>
+        <p class="sa-u-359090c2d sa-u-e71756fa5">Send an email announcement for this product to all opted-in customers.</p>
       </div>
       <form method="post" action="{% url 'dashboard:product_notify_subscribers' product.id %}">
         {% csrf_token %}
-        <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold hover:bg-[#6B1D2F]">Notify Subscribers</button>
+        <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-838b2078f sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b sa-u-efba027a3">Notify Subscribers</button>
       </form>
     </div>
   {% endif %}
 
   {% if not is_create %}
     <!-- Variants & Stock -->
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-5">
-      <h2 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2">Variants, Pricing &amp; Stock</h2>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase text-stone-500 border-b border-[#E7DFD3]">
-            <tr><th class="py-2">SKU</th><th class="py-2">Variant</th><th class="py-2">Price</th><th class="py-2">Stock</th><th class="py-2 text-right">Actions</th></tr>
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-b43b4c086">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-65fdbade2 sa-u-44285efe1 sa-u-f4cc511ff">Variants, Pricing &amp; Stock</h2>
+      <div class="sa-u-1384f66f4">
+        <table class="sa-u-6da6a3c3f sa-u-fc7473ca0 sa-u-2eba0d65d">
+          <thead class="sa-u-359090c2d sa-u-117ec720e sa-u-e71756fa5 sa-u-65fdbade2 sa-u-44285efe1">
+            <tr><th class="sa-u-03b4dd7f1">SKU</th><th class="sa-u-03b4dd7f1">Variant</th><th class="sa-u-03b4dd7f1">Price</th><th class="sa-u-03b4dd7f1">Stock</th><th class="sa-u-03b4dd7f1 sa-u-308fc069e">Actions</th></tr>
           </thead>
-          <tbody class="divide-y divide-[#E7DFD3]">
+          <tbody class="sa-u-fa6acbf81 sa-u-cbc92ae68">
             {% for v in variants %}
               <tr>
-                <td class="py-2.5 font-mono text-xs">{{ v.sku }}</td>
-                <td class="py-2.5">{{ v.name }} {% if v.is_archived %}<span class="text-xs text-stone-400">(Archived)</span>{% endif %}</td>
-                <td class="py-2.5">{{ v.price|inr }}</td>
-                <td class="py-2.5">
-                  <form method="post" action="{% url 'dashboard:variant_stock_update' v.id %}" class="flex items-center gap-2">
+                <td class="sa-u-e7ee55ac7 sa-u-0e65706bc sa-u-359090c2d">{{ v.sku }}</td>
+                <td class="sa-u-e7ee55ac7">{{ v.name }} {% if v.is_archived %}<span class="sa-u-359090c2d sa-u-87e3c0066">(Archived)</span>{% endif %}</td>
+                <td class="sa-u-e7ee55ac7">{{ v.price|inr }}</td>
+                <td class="sa-u-e7ee55ac7">
+                  <form method="post" action="{% url 'dashboard:variant_stock_update' v.id %}" class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-77a2a20e9">
                     {% csrf_token %}
-                    <input type="number" name="stock_quantity" value="{{ v.stock_quantity }}" min="0" class="w-20 rounded border border-stone-300 px-2 py-1 text-xs">
-                    <button type="submit" class="px-2.5 py-1 rounded bg-[#14213D] text-white text-xs">Update</button>
+                    <input type="number" name="stock_quantity" value="{{ v.stock_quantity }}" min="0" class="sa-u-ed831a4df sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-d5eab218a sa-u-660d2effb sa-u-359090c2d">
+                    <button type="submit" class="sa-u-0b91436de sa-u-660d2effb sa-u-07389a777 sa-u-838b2078f sa-u-72a4c7cde sa-u-359090c2d">Update</button>
                   </form>
                 </td>
-                <td class="py-2.5 text-right">
+                <td class="sa-u-e7ee55ac7 sa-u-308fc069e">
                   <a href="{% url 'dashboard:variant_edit' v.id %}">Edit</a>
                   <form method="post" action="{% url 'dashboard:variant_archive_toggle' v.id %}">
                     {% csrf_token %}
-                    <button type="submit" class="text-xs text-stone-500 hover:text-stone-900">{% if v.is_archived %}Restore{% else %}Archive{% endif %}</button>
+                    <button type="submit" class="sa-u-359090c2d sa-u-e71756fa5 sa-u-025ad9438">{% if v.is_archived %}Restore{% else %}Archive{% endif %}</button>
                   </form>
                 </td>
               </tr>
             {% empty %}
-              <tr><td colspan="5" class="py-4 text-stone-500 text-sm">No variants yet. Add at least one variant below so customers can purchase this product.</td></tr>
+              <tr><td colspan="5" class="sa-u-cb11fec3b sa-u-e71756fa5 sa-u-fc7473ca0">No variants yet. Add at least one variant below so customers can purchase this product.</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
 
-      <form method="post" action="{% url 'dashboard:variant_add' product.id %}" class="pt-4 border-t border-[#E7DFD3] grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <form method="post" action="{% url 'dashboard:variant_add' product.id %}" class="sa-u-173fa8f06 sa-u-b950dda29 sa-u-44285efe1 sa-u-f3c543ad5 sa-u-d7c833981 sa-u-ab1b20c22 sa-u-1004c0c39">
         {% csrf_token %}
         {% for field in variant_form %}
           <div>
-            <label class="block text-[11px] font-semibold uppercase text-stone-600 mb-1">{{ field.label }}</label>
+            <label class="sa-u-0214b4b35 sa-u-d058ca6de sa-u-e83a7042b sa-u-117ec720e sa-u-5b37f4a08 sa-u-65281709d">{{ field.label }}</label>
             {{ field }}
           </div>
         {% endfor %}
-        <div class="sm:col-span-3">
-          <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold hover:bg-[#6B1D2F]">+ Add Variant</button>
+        <div class="sa-u-6363760e1">
+          <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-838b2078f sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b sa-u-efba027a3">+ Add Variant</button>
         </div>
       </form>
     </div>
 
     <!-- Multiple Image Upload -->
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-5">
-      <h2 class="font-semibold text-[#14213D] border-b border-[#E7DFD3] pb-2">Product Images</h2>
-      <form method="post" action="{% url 'dashboard:product_images_upload' product.id %}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-b43b4c086">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-65fdbade2 sa-u-44285efe1 sa-u-f4cc511ff">Product Images</h2>
+      <form method="post" action="{% url 'dashboard:product_images_upload' product.id %}" enctype="multipart/form-data" class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-1004c0c39">
         {% csrf_token %}
-        <input type="file" name="images" multiple accept="image/*" required class="text-sm">
-        <button type="submit" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-xs font-semibold">Upload Images</button>
+        <input type="file" name="images" multiple accept="image/*" required class="sa-u-fc7473ca0">
+        <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">Upload Images</button>
       </form>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="sa-u-f3c543ad5 sa-u-8e75e3db4 sa-u-898c0bcba sa-u-0c3bc9856">
         {% for img in images %}
-          <div class="border border-[#E7DFD3] rounded-lg overflow-hidden bg-[#FAF7F2]">
-            <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" class="w-full h-36 object-cover">
-            <div class="p-2 flex items-center justify-between text-xs">
+          <div class="sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5f22e64f2 sa-u-2cd02d11d sa-u-5863e9834">
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" class="sa-u-6da6a3c3f sa-u-271c257ff sa-u-7d85d0c21">
+            <div class="sa-u-7660b4509 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-359090c2d">
               {% if img.is_primary %}
-                <span class="font-semibold text-emerald-700">Primary</span>
+                <span class="sa-u-e83a7042b sa-u-cf2c3db6e">Primary</span>
               {% else %}
                 <form method="post" action="{% url 'dashboard:product_image_set_primary' img.id %}">
                   {% csrf_token %}
-                  <button type="submit" class="text-[#14213D] hover:underline">Set Primary</button>
+                  <button type="submit" class="sa-u-f63399dab sa-u-f673f4a7d">Set Primary</button>
                 </form>
               {% endif %}
               <form method="post" action="{% url 'dashboard:product_image_delete' img.id %}">
                 {% csrf_token %}
-                <button type="submit" class="text-red-700 hover:underline">Delete</button>
+                <button type="submit" class="sa-u-f3376ad26 sa-u-f673f4a7d">Delete</button>
               </form>
             </div>
           </div>

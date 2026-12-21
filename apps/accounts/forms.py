@@ -6,10 +6,7 @@ from django.contrib.auth.forms import UserCreationForm
 from apps.accounts.models import User
 
 
-INPUT_CLASS = (
-    "w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-sm "
-    "text-stone-900 focus:border-[#6B1D2F] focus:outline-none focus:ring-1 focus:ring-[#6B1D2F]"
-)
+INPUT_CLASS = "form-control"
 
 
 class LoginForm(forms.Form):
@@ -47,7 +44,7 @@ class RegisterForm(UserCreationForm):
     email_opt_in = forms.BooleanField(
         required=False,
         label="Email me about new arrivals and shopping updates",
-        widget=forms.CheckboxInput(attrs={"class": "h-4 w-4 rounded border-stone-300 text-[#6B1D2F]"}),
+        widget=forms.CheckboxInput(attrs={"class": "form-check"}),
     )
 
     class Meta:

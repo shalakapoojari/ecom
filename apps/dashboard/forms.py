@@ -18,11 +18,8 @@ from apps.orders.models import Coupon
 from apps.shipping.models import Shipment, ShipmentEvent
 from apps.storefront.models import ContentPage, HeroBanner, HomepageSection, InstagramTile
 
-INPUT_CLS = (
-    "w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 "
-    "focus:border-[#6B1D2F] focus:outline-none focus:ring-1 focus:ring-[#6B1D2F]"
-)
-CHECK_CLS = "h-4 w-4 rounded border-stone-300 text-[#6B1D2F] focus:ring-[#6B1D2F]"
+INPUT_CLS = "form-control"
+CHECK_CLS = "form-check"
 
 
 class StyledModelForm(forms.ModelForm):

@@ -2,48 +2,48 @@
 {% load core_tags %}
 {% block page_heading %}Orders &amp; Fulfillment{% endblock %}
 {% block content %}
-<form method="get" class="flex flex-wrap items-center gap-2 mb-6">
-  <input type="text" name="q" value="{{ q }}" placeholder="Order #, customer, email..." class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
-  <select name="status" class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+<form method="get" class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-77a2a20e9 sa-u-b6777c6db">
+  <input type="text" name="q" value="{{ q }}" placeholder="Order #, customer, email..." class="sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
+  <select name="status" class="sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
     <option value="">All Order Statuses</option>
     {% for val, lbl in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
   </select>
-  <select name="payment_status" class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+  <select name="payment_status" class="sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
     <option value="">All Payment Statuses</option>
     {% for val, lbl in payment_choices %}<option value="{{ val }}" {% if payment_filter == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
   </select>
   <label for="date-from">From</label><input id="date-from" type="date" name="from" value="{{ start_date }}">
   <label for="date-to">To</label><input id="date-to" type="date" name="to" value="{{ end_date }}">
-  <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-sm">Filter</button>
+  <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-838b2078f sa-u-72a4c7cde sa-u-fc7473ca0">Filter</button>
   <button type="submit" name="export" value="csv">Export paid orders CSV</button>
 </form>
 
-<div class="bg-white border border-[#E7DFD3] rounded-xl overflow-x-auto">
-  <table class="w-full text-sm text-left">
-    <thead class="bg-[#FAF7F2] text-xs uppercase text-stone-600 border-b border-[#E7DFD3]">
+<div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-1384f66f4">
+  <table class="sa-u-6da6a3c3f sa-u-fc7473ca0 sa-u-2eba0d65d">
+    <thead class="sa-u-5863e9834 sa-u-359090c2d sa-u-117ec720e sa-u-5b37f4a08 sa-u-65fdbade2 sa-u-44285efe1">
       <tr>
-        <th class="px-4 py-3">Order #</th>
-        <th class="px-4 py-3">Customer</th>
-        <th class="px-4 py-3">Date</th>
-        <th class="px-4 py-3">Total</th>
-        <th class="px-4 py-3">Payment</th>
-        <th class="px-4 py-3">Fulfillment</th>
-        <th class="px-4 py-3 text-right">Action</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Order #</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Customer</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Date</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Total</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Payment</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Fulfillment</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-308fc069e">Action</th>
       </tr>
     </thead>
-    <tbody class="divide-y divide-[#E7DFD3]">
+    <tbody class="sa-u-fa6acbf81 sa-u-cbc92ae68">
       {% for o in page_obj %}
         <tr>
-          <td class="px-4 py-3 font-semibold text-[#14213D]">{{ o.order_number }}</td>
-          <td class="px-4 py-3">{{ o.customer_name }}<br><span class="text-xs text-stone-500">{{ o.customer_email }}</span></td>
-          <td class="px-4 py-3 text-xs text-stone-600">{{ o.created_at|date:"d M Y, h:i A" }}</td>
-          <td class="px-4 py-3 font-semibold">{{ o.total_amount|inr }}</td>
-          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-[#F5EFE6] text-xs">{{ o.get_payment_status_display }}</span></td>
-          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-stone-100 text-xs">{{ o.get_fulfillment_status_display }}</span></td>
-          <td class="px-4 py-3 text-right"><a href="{% url 'dashboard:order_detail' o.order_number %}" class="text-[#6B1D2F] font-semibold hover:underline">Manage</a></td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-e83a7042b sa-u-f63399dab">{{ o.order_number }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f">{{ o.customer_name }}<br><span class="sa-u-359090c2d sa-u-e71756fa5">{{ o.customer_email }}</span></td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-359090c2d sa-u-5b37f4a08">{{ o.created_at|date:"d M Y, h:i A" }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-e83a7042b">{{ o.total_amount|inr }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f"><span class="sa-u-d5eab218a sa-u-465609a24 sa-u-07389a777 sa-u-ec769acc9 sa-u-359090c2d">{{ o.get_payment_status_display }}</span></td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f"><span class="sa-u-d5eab218a sa-u-465609a24 sa-u-07389a777 sa-u-808086781 sa-u-359090c2d">{{ o.get_fulfillment_status_display }}</span></td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-308fc069e"><a href="{% url 'dashboard:order_detail' o.order_number %}" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Manage</a></td>
         </tr>
       {% empty %}
-        <tr><td colspan="7" class="px-4 py-8 text-center text-stone-500">No orders found.</td></tr>
+        <tr><td colspan="7" class="sa-u-f0faeb26d sa-u-a1f611f02 sa-u-ca6bf6303 sa-u-e71756fa5">No orders found.</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -7,37 +7,37 @@
 {% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="sa-u-726bb2cc9 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-6aeb2e950 sa-u-1100bef66">
   <!-- Header -->
-  <div class="border-b border-[#E7DFD3] pb-6 mb-8 flex flex-wrap items-end justify-between gap-4">
+  <div class="sa-u-65fdbade2 sa-u-44285efe1 sa-u-fe985ca21 sa-u-a8b152c0b sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-6f27f4f79 sa-u-8ef2268ef sa-u-0c3bc9856">
     <div>
-      <p class="text-xs uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Shivani Arts</p>
-      <h1 class="font-editorial text-4xl text-[#14213D] mt-1">
+      <p class="sa-u-359090c2d sa-u-117ec720e sa-u-2da1a7016 sa-u-3bf3a3cae sa-u-e83a7042b">Shivani Arts</p>
+      <h1 class="sa-u-bfa631fa6 sa-u-a95699d97 sa-u-f63399dab sa-u-b6b02c0eb">
         {% if current_category %}{{ current_category.name }}
         {% elif current_collection %}{{ current_collection.name }}
         {% else %}All Creations{% endif %}
       </h1>
       {% if current_category and current_category.description %}
-        <p class="text-sm text-stone-600 mt-2 max-w-2xl">{{ current_category.description }}</p>
+        <p class="sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-50d0d216a sa-u-2cc8041ec">{{ current_category.description }}</p>
       {% elif current_collection and current_collection.description %}
-        <p class="text-sm text-stone-600 mt-2 max-w-2xl">{{ current_collection.description }}</p>
+        <p class="sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-50d0d216a sa-u-2cc8041ec">{{ current_collection.description }}</p>
       {% endif %}
     </div>
-    <p class="text-xs text-stone-500">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</p>
+    <p class="sa-u-359090c2d sa-u-e71756fa5">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</p>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+  <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-4558bce6d sa-u-1500488ab">
     <!-- Filters Sidebar -->
-    <aside class="lg:col-span-1 space-y-6">
-      <form method="get" class="bg-white border border-[#E7DFD3] rounded-xl p-5 space-y-5">
+    <aside class="sa-u-e2a179c2c sa-u-b3542e058">
+      <form method="get" class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-c07e54fd1 sa-u-b43b4c086">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Search</label>
-          <input type="text" name="q" value="{{ q }}" placeholder="Search pieces..." class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-[#6B1D2F] focus:outline-none">
+          <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08 sa-u-d7c1392c7">Search</label>
+          <input type="text" name="q" value="{{ q }}" placeholder="Search pieces..." class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0 sa-u-dd9ed07c0 sa-u-55d048ebf">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Sort By</label>
-          <select name="sort" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-[#6B1D2F] focus:outline-none">
+          <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08 sa-u-d7c1392c7">Sort By</label>
+          <select name="sort" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0 sa-u-dd9ed07c0 sa-u-55d048ebf">
             <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest First</option>
             <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
             <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
@@ -47,8 +47,8 @@
         {% for attr in filter_attrs %}
           {% if attr.options.exists %}
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">{{ attr.name }}</label>
-              <select name="attr_{{ attr.code }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-[#6B1D2F] focus:outline-none">
+              <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08 sa-u-d7c1392c7">{{ attr.name }}</label>
+              <select name="attr_{{ attr.code }}" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0 sa-u-dd9ed07c0 sa-u-55d048ebf">
                 <option value="">All</option>
                 {% for opt in attr.options.all %}
                   <option value="{{ opt.id }}" {% if opt.id in active_attr_option_ids %}selected{% endif %}>{{ opt.value }}</option>
@@ -58,19 +58,19 @@
           {% endif %}
         {% endfor %}
 
-        <div class="flex gap-2">
-          <button type="submit" class="flex-1 py-2 rounded-md bg-[#6B1D2F] text-[#FAF7F2] text-sm font-medium hover:bg-[#541524]">Apply</button>
-          <a href="{{ request.path }}" class="px-3 py-2 rounded-md border border-stone-300 text-sm text-stone-700 hover:bg-stone-50">Reset</a>
+        <div class="sa-u-60fbb7713 sa-u-77a2a20e9">
+          <button type="submit" class="sa-u-36e579c0b sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-fc7473ca0 sa-u-2689f3958 sa-u-75634c1f0">Apply</button>
+          <a href="{{ request.path }}" class="sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-fc7473ca0 sa-u-09b468cdb sa-u-ace2696ae">Reset</a>
         </div>
       </form>
 
-      <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
-        <h2 class="font-editorial text-xl text-[#14213D] mb-3">Categories</h2>
-        <ul class="space-y-1.5 text-sm">
-          <li><a href="{% url 'storefront:shop' %}" class="text-stone-700 hover:text-[#6B1D2F]">All Categories</a></li>
+      <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-c07e54fd1">
+        <h2 class="sa-u-bfa631fa6 sa-u-d5c9b0001 sa-u-f63399dab sa-u-1bb883263">Categories</h2>
+        <ul class="sa-u-5a2508227 sa-u-fc7473ca0">
+          <li><a href="{% url 'storefront:shop' %}" class="sa-u-09b468cdb sa-u-b954069fd">All Categories</a></li>
           {% for cat in categories %}
             <li>
-              <a href="{{ cat.get_absolute_url }}" class="block py-0.5 {% if current_category.id == cat.id %}font-semibold text-[#6B1D2F]{% else %}text-stone-700 hover:text-[#6B1D2F]{% endif %}">
+              <a href="{{ cat.get_absolute_url }}" class="sa-u-0214b4b35 sa-u-465609a24{% if current_category.id == cat.id %}sa-u-e83a7042b sa-u-42d34b224{% else %}sa-u-09b468cdb sa-u-b954069fd{% endif %}">
                 {{ cat.full_path_name }}
               </a>
             </li>
@@ -79,12 +79,12 @@
       </div>
 
       {% if collections %}
-      <div class="bg-white border border-[#E7DFD3] rounded-xl p-5">
-        <h2 class="font-editorial text-xl text-[#14213D] mb-3">Collections</h2>
-        <ul class="space-y-1.5 text-sm">
+      <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-c07e54fd1">
+        <h2 class="sa-u-bfa631fa6 sa-u-d5c9b0001 sa-u-f63399dab sa-u-1bb883263">Collections</h2>
+        <ul class="sa-u-5a2508227 sa-u-fc7473ca0">
           {% for col in collections %}
             <li>
-              <a href="{{ col.get_absolute_url }}" class="block py-0.5 {% if current_collection.id == col.id %}font-semibold text-[#6B1D2F]{% else %}text-stone-700 hover:text-[#6B1D2F]{% endif %}">
+              <a href="{{ col.get_absolute_url }}" class="sa-u-0214b4b35 sa-u-465609a24{% if current_collection.id == col.id %}sa-u-e83a7042b sa-u-42d34b224{% else %}sa-u-09b468cdb sa-u-b954069fd{% endif %}">
                 {{ col.name }}
               </a>
             </li>
@@ -95,29 +95,29 @@
     </aside>
 
     <!-- Product Grid -->
-    <div class="lg:col-span-3">
+    <div class="sa-u-9115b583f">
       {% if page_obj.object_list %}
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-6">
+        <div class="sa-u-f3c543ad5 sa-u-8e75e3db4 sa-u-ab1b20c22 sa-u-0d304f904">
           {% for product in page_obj.object_list %}
             {% include "partials/product_card.html" with product=product %}
           {% endfor %}
         </div>
 
         {% if page_obj.has_other_pages %}
-          <div class="mt-10 flex justify-center gap-2 text-sm">
+          <div class="sa-u-48c4acb69 sa-u-60fbb7713 sa-u-86843cf1e sa-u-77a2a20e9 sa-u-fc7473ca0">
             {% if page_obj.has_previous %}
-              <a href="{% query_transform page=page_obj.previous_page_number %}" class="px-4 py-2 rounded border border-[#E7DFD3] bg-white hover:border-[#6B1D2F]">Previous</a>
+              <a href="{% query_transform page=page_obj.previous_page_number %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5e10cdb8f sa-u-33a44af07">Previous</a>
             {% endif %}
-            <span class="px-4 py-2 text-stone-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            <span class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-5b37f4a08">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
-              <a href="{% query_transform page=page_obj.next_page_number %}" class="px-4 py-2 rounded border border-[#E7DFD3] bg-white hover:border-[#6B1D2F]">Next</a>
+              <a href="{% query_transform page=page_obj.next_page_number %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5e10cdb8f sa-u-33a44af07">Next</a>
             {% endif %}
           </div>
         {% endif %}
       {% else %}
-        <div class="bg-white border border-[#E7DFD3] rounded-xl p-12 text-center">
-          <p class="font-editorial text-2xl text-[#14213D]">No pieces match your selection.</p>
-          <a href="{% url 'storefront:shop' %}" class="inline-block mt-4 px-5 py-2.5 rounded-md bg-[#6B1D2F] text-[#FAF7F2] text-sm">Browse All</a>
+        <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-16a5872ee sa-u-ca6bf6303">
+          <p class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab">No pieces match your selection.</p>
+          <a href="{% url 'storefront:shop' %}" class="sa-u-bb0c4bfc5 sa-u-0ab866722 sa-u-d139dd09e sa-u-e7ee55ac7 sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-fc7473ca0">Browse All</a>
         </div>
       {% endif %}
     </div>

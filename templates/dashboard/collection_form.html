@@ -1,18 +1,18 @@
 {% extends "dashboard/base_dashboard.html" %}
 {% block page_heading %}{% if collection %}Edit Collection{% else %}New Collection{% endif %}{% endblock %}
 {% block content %}
-<form method="post" enctype="multipart/form-data" class="max-w-2xl bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-4">
+<form method="post" enctype="multipart/form-data" class="sa-u-2cc8041ec sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-3e7ce58d6">
   {% csrf_token %}
   {% for field in form %}
     <div>
-      <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">{{ field.label }}</label>
+      <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08 sa-u-65281709d">{{ field.label }}</label>
       {{ field }}
-      {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+      {% if field.errors %}<p class="sa-u-359090c2d sa-u-421d45812 sa-u-b6b02c0eb">{{ field.errors.0 }}</p>{% endif %}
     </div>
   {% endfor %}
-  <div class="flex gap-3 pt-2">
-    <button type="submit" class="px-6 py-2.5 rounded-md bg-[#6B1D2F] text-white text-sm font-semibold">Save Collection</button>
-    <a href="{% url 'dashboard:collection_list' %}" class="px-4 py-2.5 rounded-md border border-stone-300 text-sm">Cancel</a>
+  <div class="sa-u-60fbb7713 sa-u-1004c0c39 sa-u-f46b61a9b">
+    <button type="submit" class="sa-u-f92d02360 sa-u-e7ee55ac7 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-fc7473ca0 sa-u-e83a7042b">Save Collection</button>
+    <a href="{% url 'dashboard:collection_list' %}" class="sa-u-f0faeb26d sa-u-e7ee55ac7 sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-fc7473ca0">Cancel</a>
   </div>
 </form>
 {% endblock %}

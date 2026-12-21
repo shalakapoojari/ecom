@@ -2,80 +2,80 @@
 {% load core_tags %}
 {% block title %}Order {{ order.order_number }} | Shivani Arts{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-  <div class="bg-white border border-[#E7DFD3] rounded-2xl p-8">
-    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#E7DFD3] pb-6">
+<div class="sa-u-cf3893e36 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-61357c0c2 sa-u-793f9e26e">
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-68f2db624 sa-u-845f53365">
+    <div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-60541e1e2 sa-u-8ef2268ef sa-u-0c3bc9856 sa-u-65fdbade2 sa-u-44285efe1 sa-u-fe985ca21">
       <div>
-        <p class="text-xs uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Order Confirmation</p>
-        <h1 class="font-editorial text-4xl text-[#14213D] mt-1">{{ order.order_number }}</h1>
-        <p class="text-xs text-stone-500 mt-1">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+        <p class="sa-u-359090c2d sa-u-117ec720e sa-u-2da1a7016 sa-u-3bf3a3cae sa-u-e83a7042b">Order Confirmation</p>
+        <h1 class="sa-u-bfa631fa6 sa-u-a95699d97 sa-u-f63399dab sa-u-b6b02c0eb">{{ order.order_number }}</h1>
+        <p class="sa-u-359090c2d sa-u-e71756fa5 sa-u-b6b02c0eb">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</p>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#F5EFE6] text-[#14213D]">Order: {{ order.get_status_display }}</span>
-        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#6B1D2F]/10 text-[#6B1D2F]">Payment: {{ order.get_payment_status_display }}</span>
+      <div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-77a2a20e9">
+        <span class="sa-u-0e17f2bd9 sa-u-660d2effb sa-u-ac204c108 sa-u-359090c2d sa-u-e83a7042b sa-u-ec769acc9 sa-u-f63399dab">Order: {{ order.get_status_display }}</span>
+        <span class="sa-u-0e17f2bd9 sa-u-660d2effb sa-u-ac204c108 sa-u-359090c2d sa-u-e83a7042b sa-u-31be9ed4c sa-u-42d34b224">Payment: {{ order.get_payment_status_display }}</span>
       </div>
     </div>
 
     {% if order.can_retry_payment %}
-      <div class="mt-5 p-4 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between gap-4">
-        <p class="text-sm text-amber-900">Payment is pending for this order.</p>
-        <a href="{% url 'orders:pay' order.order_number %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-[#FAF7F2] text-xs font-semibold">Complete Payment</a>
+      <div class="sa-u-fb77735ed sa-u-8e63407b5 sa-u-5f22e64f2 sa-u-67d2289de sa-u-ca6bcd4b6 sa-u-97f24a4b3 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-0c3bc9856">
+        <p class="sa-u-fc7473ca0 sa-u-67e749654">Payment is pending for this order.</p>
+        <a href="{% url 'orders:pay' order.order_number %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-359090c2d sa-u-e83a7042b">Complete Payment</a>
       </div>
     {% endif %}
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 py-6 border-b border-[#E7DFD3] text-sm">
+    <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-e4d6f343b sa-u-0d304f904 sa-u-940911bf3 sa-u-65fdbade2 sa-u-44285efe1 sa-u-fc7473ca0">
       <div>
-        <h2 class="font-semibold text-[#14213D] uppercase text-xs tracking-wider mb-2">Customer</h2>
+        <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-117ec720e sa-u-359090c2d sa-u-09ace3a4d sa-u-a77ed4d90">Customer</h2>
         <p>{{ order.customer_name }}</p>
-        <p class="text-stone-600">{{ order.customer_email }}</p>
-        <p class="text-stone-600">{{ order.customer_phone }}</p>
+        <p class="sa-u-5b37f4a08">{{ order.customer_email }}</p>
+        <p class="sa-u-5b37f4a08">{{ order.customer_phone }}</p>
       </div>
       <div>
-        <h2 class="font-semibold text-[#14213D] uppercase text-xs tracking-wider mb-2">Shipping Address</h2>
-        <p class="text-stone-700">{{ order.full_shipping_address }}</p>
+        <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-117ec720e sa-u-359090c2d sa-u-09ace3a4d sa-u-a77ed4d90">Shipping Address</h2>
+        <p class="sa-u-09b468cdb">{{ order.full_shipping_address }}</p>
       </div>
     </div>
 
-    <div class="py-6">
-      <h2 class="font-editorial text-2xl text-[#14213D] mb-4">Items</h2>
-      <div class="divide-y divide-[#E7DFD3]">
+    <div class="sa-u-940911bf3">
+      <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab sa-u-da019856f">Items</h2>
+      <div class="sa-u-fa6acbf81 sa-u-cbc92ae68">
         {% for item in order.items.all %}
-          <div class="py-3 flex items-center justify-between text-sm">
+          <div class="sa-u-1b2d54a3f sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-fc7473ca0">
             <div>
-              <p class="font-medium text-[#14213D]">{{ item.product_name }}</p>
-              <p class="text-xs text-stone-500">{{ item.variant_name }} &middot; SKU: {{ item.sku }} &middot; Qty: {{ item.quantity }}</p>
+              <p class="sa-u-2689f3958 sa-u-f63399dab">{{ item.product_name }}</p>
+              <p class="sa-u-359090c2d sa-u-e71756fa5">{{ item.variant_name }} &middot; SKU: {{ item.sku }} &middot; Qty: {{ item.quantity }}</p>
             </div>
-            <span class="font-semibold">{{ item.line_total|inr }}</span>
+            <span class="sa-u-e83a7042b">{{ item.line_total|inr }}</span>
           </div>
         {% endfor %}
       </div>
-      <div class="mt-4 pt-4 border-t border-[#E7DFD3] space-y-1 text-sm text-right">
+      <div class="sa-u-0ab866722 sa-u-173fa8f06 sa-u-b950dda29 sa-u-44285efe1 sa-u-da7c36cd8 sa-u-fc7473ca0 sa-u-308fc069e">
         <p>Subtotal: <strong>{{ order.subtotal|inr }}</strong></p>
         <p>Shipping: <strong>{{ order.shipping_cost|inr }}</strong></p>
-        <p class="text-base text-[#6B1D2F]">Total: <strong>{{ order.total_amount|inr }}</strong></p>
+        <p class="sa-u-4ee734926 sa-u-42d34b224">Total: <strong>{{ order.total_amount|inr }}</strong></p>
       </div>
     </div>
   </div>
 
   {% if order.shipments.exists %}
-    <div class="bg-white border border-[#E7DFD3] rounded-2xl p-8 space-y-4">
-      <h2 class="font-editorial text-2xl text-[#14213D]">Shipment &amp; Tracking History</h2>
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-68f2db624 sa-u-845f53365 sa-u-3e7ce58d6">
+      <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab">Shipment &amp; Tracking History</h2>
       {% for ship in order.shipments.all %}
-        <div class="border border-[#E7DFD3] rounded-xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-c07e54fd1 sa-u-6ed543e2f">
+          <div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-77a2a20e9">
             <div>
-              <p class="font-semibold text-[#14213D]">{{ ship.courier_name }} &mdash; {{ ship.tracking_number }}</p>
-              <p class="text-xs text-stone-500">Status: {{ ship.get_status_display }}</p>
+              <p class="sa-u-e83a7042b sa-u-f63399dab">{{ ship.courier_name }} &mdash; {{ ship.tracking_number }}</p>
+              <p class="sa-u-359090c2d sa-u-e71756fa5">Status: {{ ship.get_status_display }}</p>
             </div>
             {% if ship.tracking_url %}
-              <a href="{{ ship.tracking_url }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-md bg-[#14213D] text-[#FAF7F2] text-xs font-semibold hover:bg-[#6B1D2F]">Track with Courier &rarr;</a>
+              <a href="{{ ship.tracking_url }}" target="_blank" rel="noopener" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-838b2078f sa-u-d92e1c8b0 sa-u-359090c2d sa-u-e83a7042b sa-u-efba027a3">Track with Courier &rarr;</a>
             {% endif %}
           </div>
-          <ul class="space-y-2 border-l-2 border-[#C5A059] pl-4 text-sm">
+          <ul class="sa-u-6f7e013d6 sa-u-f57e75309 sa-u-284341e08 sa-u-fdb4af3ae sa-u-fc7473ca0">
             {% for ev in ship.events.all %}
               <li>
-                <p class="font-medium text-[#14213D]">{{ ev.get_status_display }}{% if ev.location %} &middot; {{ ev.location }}{% endif %}</p>
-                <p class="text-xs text-stone-600">{{ ev.description }} ({{ ev.occurred_at|date:"d M Y, h:i A" }})</p>
+                <p class="sa-u-2689f3958 sa-u-f63399dab">{{ ev.get_status_display }}{% if ev.location %} &middot; {{ ev.location }}{% endif %}</p>
+                <p class="sa-u-359090c2d sa-u-5b37f4a08">{{ ev.description }} ({{ ev.occurred_at|date:"d M Y, h:i A" }})</p>
               </li>
             {% endfor %}
           </ul>

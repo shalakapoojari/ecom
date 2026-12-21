@@ -4,33 +4,33 @@
 {% cache 300 homepage_content public_content_version %}
 
 <!-- 1. Royal Burgundy Hero with Scalloped Parchment Crest Frame -->
-<section class="relative bg-[#4B181E] text-[#F6F1EA] py-16 md:py-24 px-4 overflow-hidden">
+<section class="sa-u-d89972fe1 sa-u-533f9b515 sa-u-f8a512cdd sa-u-02cafd385 sa-u-1c7b6e980 sa-u-f0faeb26d sa-u-2cd02d11d">
   <!-- Subtle Royal Gold Corner Filigree Accents -->
-  <div class="max-w-5xl mx-auto relative">
+  <div class="sa-u-5f6f30318 sa-u-0e12dc7de sa-u-d89972fe1">
     <!-- Scalloped / Arched Parchment Silhouette -->
-    <div class="relative mx-auto max-w-4xl rounded-[48px] md:rounded-[84px] bg-[#C8B9AB]/90 border border-[#E7D3A8]/40 px-6 sm:px-14 py-14 md:py-20 text-center shadow-2xl overflow-hidden">
+    <div class="sa-u-d89972fe1 sa-u-0e12dc7de sa-u-cf3893e36 sa-u-72821c1a2 sa-u-5dd8f5e52 sa-u-e182a7722 sa-u-ca6bcd4b6 sa-u-02cc461b3 sa-u-f92d02360 sa-u-9f2530454 sa-u-f2fa03b29 sa-u-341f69179 sa-u-ca6bf6303 sa-u-14e46609f sa-u-2cd02d11d">
       {% if hero_banner and hero_banner.image %}
-            <img src="{{ hero_banner.image.url }}" width="1600" height="900" loading="eager" decoding="async" alt="{{ hero_banner.title }}" class="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-multiply">
+            <img src="{{ hero_banner.image.url }}" width="1600" height="900" loading="eager" decoding="async" alt="{{ hero_banner.title }}" class="sa-u-da4dbfbc4 sa-u-7b7df0449 sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-7d85d0c21 sa-u-8199fa7d6 sa-u-f48e53857">
       {% endif %}
-      <div class="relative z-10 max-w-2xl mx-auto space-y-5">
-        <p class="text-[11px] uppercase tracking-[0.35em] text-[#4B181E] font-semibold">Shivani Arts Atelier</p>
-        <h1 class="font-editorial text-4xl sm:text-6xl md:text-7xl font-normal text-[#FAF7F2] drop-shadow-sm leading-[1.08]">
+      <div class="sa-u-d89972fe1 sa-u-236812d64 sa-u-2cc8041ec sa-u-0e12dc7de sa-u-b43b4c086">
+        <p class="sa-u-d058ca6de sa-u-117ec720e sa-u-fb74e4cdc sa-u-476db63b3 sa-u-e83a7042b">Shivani Arts Atelier</p>
+        <h1 class="sa-u-bfa631fa6 sa-u-a95699d97 sa-u-c5c55d431 sa-u-70fd24450 sa-u-8ecebc9f8 sa-u-d92e1c8b0 sa-u-c2d89de60 sa-u-733f977ff">
           {% if hero_banner %}
             {{ hero_banner.title }}
           {% else %}
-            Heritage Craft,<br><em class="italic font-medium text-[#4B181E]">Timeless</em> Elegance
+            Heritage Craft,<br><em class="sa-u-90665ca6c sa-u-2689f3958 sa-u-476db63b3">Timeless</em> Elegance
           {% endif %}
         </h1>
-        <p class="text-sm sm:text-base text-[#2B1518] max-w-lg mx-auto leading-relaxed">
+        <p class="sa-u-fc7473ca0 sa-u-9bcf46657 sa-u-ccc8c813b sa-u-6199866f6 sa-u-0e12dc7de sa-u-6b189c6ed">
           {% if hero_banner and hero_banner.subtitle %}
             {{ hero_banner.subtitle }}
           {% else %}
             {{ site_settings.tagline }}
           {% endif %}
         </p>
-        <div class="pt-3">
+        <div class="sa-u-ce335a8e4">
           <a href="{% if hero_banner and hero_banner.cta_url %}{{ hero_banner.cta_url }}{% else %}{% url 'storefront:shop' %}{% endif %}"
-             class="inline-block px-8 py-3.5 rounded-full bg-[#4B181E] text-[#FAF7F2] border border-[#C5A059] text-xs uppercase tracking-[0.22em] font-semibold hover:bg-[#14213D] transition-colors">
+             class="sa-u-bb0c4bfc5 sa-u-7e3e9a76c sa-u-69e76918f sa-u-ac204c108 sa-u-533f9b515 sa-u-d92e1c8b0 sa-u-ca6bcd4b6 sa-u-284341e08 sa-u-359090c2d sa-u-117ec720e sa-u-d62dd904e sa-u-e83a7042b sa-u-b071dd709 sa-u-ceb69a6b0">
             {% if hero_banner and hero_banner.cta_text %}{{ hero_banner.cta_text }}{% else %}Explore Collection{% endif %}
           </a>
         </div>
@@ -40,49 +40,49 @@
 </section>
 
 <!-- 2. Editorial Philosophy + 2x2 Curated Showcase on Warm Ivory -->
-<section class="bg-[#F6F1EA] py-16 md:py-24 px-4 sm:px-6 lg:px-8 border-b border-[#E7DFD3]">
-  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<section class="sa-u-cfa1f263e sa-u-02cafd385 sa-u-1c7b6e980 sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-6aeb2e950 sa-u-65fdbade2 sa-u-44285efe1">
+  <div class="sa-u-1d4402dfa sa-u-0e12dc7de sa-u-f3c543ad5 sa-u-d7c833981 sa-u-6f0825385 sa-u-bbabe1ad9 sa-u-3960ffc24">
     <!-- Left Editorial Column -->
-    <div class="lg:col-span-5 space-y-6">
-      <h2 class="font-editorial text-3xl sm:text-5xl text-[#24191A] leading-[1.15]">
-        &ldquo;<em class="italic text-[#4B181E]">Artistry</em> Is Our Way To Honour Craft At Its <em class="italic text-[#4B181E]">Finest State.</em>&rdquo;
+    <div class="sa-u-8474a71b2 sa-u-b3542e058">
+      <h2 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-7324713c5 sa-u-9139eb338 sa-u-b96efd3ab">
+        &ldquo;<em class="sa-u-90665ca6c sa-u-476db63b3">Artistry</em> Is Our Way To Honour Craft At Its <em class="sa-u-90665ca6c sa-u-476db63b3">Finest State.</em>&rdquo;
       </h2>
-      <p class="text-xs sm:text-sm text-[#4A3B3D] leading-relaxed">
+      <p class="sa-u-359090c2d sa-u-e2327d142 sa-u-a1a5a918a sa-u-6b189c6ed">
         Shivani Arts began with a quiet conviction: every silhouette, weave, and embellishment deserves unhurried attention. Our pieces are curated for women who treasure heritage detail paired with modern grace.
       </p>
-      <div class="pt-2 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-[#4B181E] text-[#E7D3A8] flex items-center justify-center font-editorial text-lg border border-[#C5A059]">
+      <div class="sa-u-f46b61a9b sa-u-60fbb7713 sa-u-3960ffc24 sa-u-1004c0c39">
+        <div class="sa-u-d854e5698 sa-u-426b8b751 sa-u-ac204c108 sa-u-533f9b515 sa-u-8e2557268 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-bfa631fa6 sa-u-42536e69e sa-u-ca6bcd4b6 sa-u-284341e08">
           SA
         </div>
         <div>
-          <p class="font-editorial italic text-lg text-[#24191A] leading-none">Shivani Arts</p>
-          <p class="text-[10px] uppercase tracking-[0.2em] text-[#7A6668] mt-1">Founder &amp; Creative Atelier</p>
+          <p class="sa-u-bfa631fa6 sa-u-90665ca6c sa-u-42536e69e sa-u-9139eb338 sa-u-c2385a463">Shivani Arts</p>
+          <p class="sa-u-1dc571a36 sa-u-117ec720e sa-u-2da1a7016 sa-u-e260f3455 sa-u-b6b02c0eb">Founder &amp; Creative Atelier</p>
         </div>
       </div>
     </div>
 
     <!-- Right 2x2 Curated Grid -->
-    <div class="lg:col-span-7 grid grid-cols-2 gap-4">
+    <div class="sa-u-d663bdce5 sa-u-f3c543ad5 sa-u-8e75e3db4 sa-u-0c3bc9856">
       {% for p in showcase_products %}
-        <a href="{{ p.get_absolute_url }}" class="group relative aspect-square bg-[#EDE4D8] overflow-hidden rounded-sm border border-[#E2D6C5]">
+        <a href="{{ p.get_absolute_url }}" class="sa-u-64292b1c2 sa-u-d89972fe1 sa-u-b59cd297c sa-u-5b81d3388 sa-u-2cd02d11d sa-u-36d446929 sa-u-ca6bcd4b6 sa-u-8333ac27f">
           {% if p.primary_image %}
-            <img src="{{ p.primary_image.image.url }}"{% if p.primary_image.srcset %} srcset="{{ p.primary_image.srcset }}" sizes="(max-width: 1024px) 50vw, 30vw"{% endif %} width="{{ p.primary_image.width|default:800 }}" height="{{ p.primary_image.height|default:800 }}" loading="lazy" decoding="async" alt="{{ p.primary_image.alt_text|default:p.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+            <img src="{{ p.primary_image.image.url }}"{% if p.primary_image.srcset %} srcset="{{ p.primary_image.srcset }}" sizes="(max-width: 1024px) 50vw, 30vw"{% endif %} width="{{ p.primary_image.width|default:800 }}" height="{{ p.primary_image.height|default:800 }}" loading="lazy" decoding="async" alt="{{ p.primary_image.alt_text|default:p.name }}" class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-7d85d0c21 sa-u-1a9195e1d sa-u-eadef2382 sa-u-e7b34e743">
           {% else %}
-            <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#EFE7DC] to-[#E2D5C3]">
-              <span class="font-editorial text-2xl text-[#4B181E]">{{ p.name }}</span>
-              <span class="text-[10px] uppercase tracking-widest text-[#7A6668] mt-1">{{ p.category.name }}</span>
+            <div class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-60fbb7713 sa-u-8dddea077 sa-u-3960ffc24 sa-u-86843cf1e sa-u-8e63407b5 sa-u-ca6bf6303 sa-u-39b2e0034 sa-u-2388578a4 sa-u-fc4e02482">
+              <span class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-476db63b3">{{ p.name }}</span>
+              <span class="sa-u-1dc571a36 sa-u-117ec720e sa-u-08cc9b1d4 sa-u-e260f3455 sa-u-b6b02c0eb">{{ p.category.name }}</span>
             </div>
           {% endif %}
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#24191A]/75 via-[#24191A]/20 to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity">
-            <p class="font-editorial text-lg text-[#FAF7F2]">{{ p.name }}</p>
-            <p class="text-xs text-[#E7D3A8]">{{ p.display_price|inr }}</p>
+          <div class="sa-u-da4dbfbc4 sa-u-3f6397bf1 sa-u-189f036c3 sa-u-79257b8c8 sa-u-674628a9b sa-u-ef08640fc sa-u-0fe2b3da0 sa-u-eb6e8b881 sa-u-7065497e1 sa-u-181f3d6c9 sa-u-67d6184a0">
+            <p class="sa-u-bfa631fa6 sa-u-42536e69e sa-u-d92e1c8b0">{{ p.name }}</p>
+            <p class="sa-u-359090c2d sa-u-8e2557268">{{ p.display_price|inr }}</p>
           </div>
         </a>
       {% empty %}
-        <div class="aspect-square bg-[#EDE4D8] border border-[#E2D6C5] flex items-center justify-center font-editorial text-xl text-[#4B181E]">Handcrafted Silhouettes</div>
-        <div class="aspect-square bg-[#4B181E] text-[#FAF7F2] flex items-center justify-center font-editorial text-xl">Artisan Textiles</div>
-        <div class="aspect-square bg-[#14213D] text-[#E7D3A8] flex items-center justify-center font-editorial text-xl">Heirloom Accents</div>
-        <div class="aspect-square bg-[#EDE4D8] border border-[#E2D6C5] flex items-center justify-center font-editorial text-xl text-[#4B181E]">Modern Grace</div>
+        <div class="sa-u-b59cd297c sa-u-5b81d3388 sa-u-ca6bcd4b6 sa-u-8333ac27f sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-bfa631fa6 sa-u-d5c9b0001 sa-u-476db63b3">Handcrafted Silhouettes</div>
+        <div class="sa-u-b59cd297c sa-u-533f9b515 sa-u-d92e1c8b0 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-bfa631fa6 sa-u-d5c9b0001">Artisan Textiles</div>
+        <div class="sa-u-b59cd297c sa-u-838b2078f sa-u-8e2557268 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-bfa631fa6 sa-u-d5c9b0001">Heirloom Accents</div>
+        <div class="sa-u-b59cd297c sa-u-5b81d3388 sa-u-ca6bcd4b6 sa-u-8333ac27f sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-bfa631fa6 sa-u-d5c9b0001 sa-u-476db63b3">Modern Grace</div>
       {% endfor %}
     </div>
   </div>
@@ -91,67 +91,67 @@
 <!-- 3. Dynamic Owner-Configured Sections -->
 {% for item in resolved_sections %}
   {% with sec=item.section %}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+  <section class="sa-u-726bb2cc9 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-6aeb2e950 sa-u-f2fa03b29">
     {% if sec.section_type == "BRAND_STORY" %}
-      <div class="bg-white border border-[#E2D6C5] rounded-2xl p-8 md:p-14 text-center max-w-4xl mx-auto shadow-sm">
-        <span class="text-xs uppercase tracking-[0.25em] text-[#C5A059] font-semibold">Our Heritage</span>
-        <h2 class="font-editorial text-3xl sm:text-4xl text-[#14213D] mt-2">{{ sec.title }}</h2>
-        {% if sec.subtitle %}<p class="text-sm text-[#4B181E] mt-1 font-medium">{{ sec.subtitle }}</p>{% endif %}
-        {% if sec.content %}<p class="mt-5 text-stone-600 leading-relaxed max-w-2xl mx-auto">{{ sec.content }}</p>{% endif %}
+      <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-8333ac27f sa-u-68f2db624 sa-u-845f53365 sa-u-ff98856d2 sa-u-ca6bf6303 sa-u-cf3893e36 sa-u-0e12dc7de sa-u-438b2237b">
+        <span class="sa-u-359090c2d sa-u-117ec720e sa-u-854c830ad sa-u-3bf3a3cae sa-u-e83a7042b">Our Heritage</span>
+        <h2 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-a8e2faff0 sa-u-f63399dab sa-u-50d0d216a">{{ sec.title }}</h2>
+        {% if sec.subtitle %}<p class="sa-u-fc7473ca0 sa-u-476db63b3 sa-u-b6b02c0eb sa-u-2689f3958">{{ sec.subtitle }}</p>{% endif %}
+        {% if sec.content %}<p class="sa-u-fb77735ed sa-u-5b37f4a08 sa-u-6b189c6ed sa-u-2cc8041ec sa-u-0e12dc7de">{{ sec.content }}</p>{% endif %}
         {% if sec.cta_url %}
-          <a href="{{ sec.cta_url }}" class="inline-block mt-6 text-sm font-semibold text-[#4B181E] border-b border-[#C5A059] pb-0.5 hover:text-[#14213D]">{{ sec.cta_text|default:"Read Our Story" }}</a>
+          <a href="{{ sec.cta_url }}" class="sa-u-bb0c4bfc5 sa-u-31f255331 sa-u-fc7473ca0 sa-u-e83a7042b sa-u-476db63b3 sa-u-65fdbade2 sa-u-284341e08 sa-u-f5fe4d7ad sa-u-34be068c5">{{ sec.cta_text|default:"Read Our Story" }}</a>
         {% endif %}
       </div>
 
     {% elif sec.section_type == "PROMO_BANNER" %}
-      <div class="rounded-2xl overflow-hidden bg-[#4B181E] text-[#FAF7F2] grid grid-cols-1 md:grid-cols-2 items-center border border-[#C5A059]/40">
-        <div class="p-8 md:p-14 space-y-4">
-          <h2 class="font-editorial text-3xl sm:text-4xl">{{ sec.title }}</h2>
-          {% if sec.subtitle %}<p class="text-stone-200">{{ sec.subtitle }}</p>{% endif %}
-          {% if sec.content %}<p class="text-sm text-stone-200/90">{{ sec.content }}</p>{% endif %}
+      <div class="sa-u-68f2db624 sa-u-2cd02d11d sa-u-533f9b515 sa-u-d92e1c8b0 sa-u-f3c543ad5 sa-u-d7c833981 sa-u-e4d6f343b sa-u-3960ffc24 sa-u-ca6bcd4b6 sa-u-12f51f240">
+        <div class="sa-u-845f53365 sa-u-ff98856d2 sa-u-3e7ce58d6">
+          <h2 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-a8e2faff0">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="sa-u-abd0957f1">{{ sec.subtitle }}</p>{% endif %}
+          {% if sec.content %}<p class="sa-u-fc7473ca0 sa-u-d439436d5">{{ sec.content }}</p>{% endif %}
           {% if sec.cta_url %}
-            <a href="{{ sec.cta_url }}" class="inline-block mt-2 px-6 py-3 rounded-full bg-[#FAF7F2] text-[#14213D] text-xs uppercase tracking-widest font-semibold hover:bg-[#C5A059] transition-colors">{{ sec.cta_text|default:"Shop Now" }}</a>
+            <a href="{{ sec.cta_url }}" class="sa-u-bb0c4bfc5 sa-u-50d0d216a sa-u-f92d02360 sa-u-1b2d54a3f sa-u-ac204c108 sa-u-5863e9834 sa-u-f63399dab sa-u-359090c2d sa-u-117ec720e sa-u-08cc9b1d4 sa-u-e83a7042b sa-u-905fa05e1 sa-u-ceb69a6b0">{{ sec.cta_text|default:"Shop Now" }}</a>
           {% endif %}
         </div>
         {% if sec.promo_image %}
-          <img src="{{ sec.promo_image.url }}" alt="{{ sec.title }}" class="w-full h-72 md:h-96 object-cover">
+          <img src="{{ sec.promo_image.url }}" alt="{{ sec.title }}" class="sa-u-6da6a3c3f sa-u-ff4a6777f sa-u-58babb94b sa-u-7d85d0c21">
         {% endif %}
       </div>
 
     {% elif sec.section_type == "FEATURED_CATEGORIES" and item.categories %}
-      <div class="flex items-end justify-between mb-8">
+      <div class="sa-u-60fbb7713 sa-u-6f27f4f79 sa-u-8ef2268ef sa-u-a8b152c0b">
         <div>
-          <h2 class="font-editorial text-3xl sm:text-4xl text-[#14213D]">{{ sec.title }}</h2>
-          {% if sec.subtitle %}<p class="text-sm text-stone-600 mt-1">{{ sec.subtitle }}</p>{% endif %}
+          <h2 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-a8e2faff0 sa-u-f63399dab">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-b6b02c0eb">{{ sec.subtitle }}</p>{% endif %}
         </div>
-        <a href="{% url 'storefront:shop' %}" class="text-xs uppercase tracking-widest font-semibold text-[#4B181E] hover:underline">View All &rarr;</a>
+        <a href="{% url 'storefront:shop' %}" class="sa-u-359090c2d sa-u-117ec720e sa-u-08cc9b1d4 sa-u-e83a7042b sa-u-476db63b3 sa-u-f673f4a7d">View All &rarr;</a>
       </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="sa-u-f3c543ad5 sa-u-8e75e3db4 sa-u-d59f314ff sa-u-0d304f904">
         {% for cat in item.categories %}
-          <a href="{{ cat.get_absolute_url }}" class="group block bg-white rounded-xl border border-[#E2D6C5] overflow-hidden hover:shadow-md transition-shadow">
-            <div class="aspect-[4/3] bg-[#EDE4D8] overflow-hidden">
+          <a href="{{ cat.get_absolute_url }}" class="sa-u-64292b1c2 sa-u-0214b4b35 sa-u-5e10cdb8f sa-u-a217b4eaa sa-u-ca6bcd4b6 sa-u-8333ac27f sa-u-2cd02d11d sa-u-9e85ac05c sa-u-b8627687a">
+            <div class="sa-u-357868ab0 sa-u-5b81d3388 sa-u-2cd02d11d">
               {% if cat.image %}
-                <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-7d85d0c21 sa-u-1a9195e1d sa-u-eadef2382 sa-u-844322115">
               {% else %}
-                <div class="w-full h-full flex items-center justify-center font-editorial text-2xl text-[#4B181E]">{{ cat.name }}</div>
+                <div class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-bfa631fa6 sa-u-3febee094 sa-u-476db63b3">{{ cat.name }}</div>
               {% endif %}
             </div>
-            <div class="p-4 text-center">
-              <h3 class="font-editorial text-xl text-[#14213D] group-hover:text-[#4B181E]">{{ cat.name }}</h3>
+            <div class="sa-u-8e63407b5 sa-u-ca6bf6303">
+              <h3 class="sa-u-bfa631fa6 sa-u-d5c9b0001 sa-u-f63399dab sa-u-2941fad00">{{ cat.name }}</h3>
             </div>
           </a>
         {% endfor %}
       </div>
 
     {% elif item.products %}
-      <div class="flex items-end justify-between mb-8">
+      <div class="sa-u-60fbb7713 sa-u-6f27f4f79 sa-u-8ef2268ef sa-u-a8b152c0b">
         <div>
-          <h2 class="font-editorial text-3xl sm:text-4xl text-[#14213D]">{{ sec.title }}</h2>
-          {% if sec.subtitle %}<p class="text-sm text-stone-600 mt-1">{{ sec.subtitle }}</p>{% endif %}
+          <h2 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-a8e2faff0 sa-u-f63399dab">{{ sec.title }}</h2>
+          {% if sec.subtitle %}<p class="sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-b6b02c0eb">{{ sec.subtitle }}</p>{% endif %}
         </div>
-        <a href="{{ sec.cta_url|default:'/shop/' }}" class="text-xs uppercase tracking-widest font-semibold text-[#4B181E] hover:underline">{{ sec.cta_text|default:"Explore All" }} &rarr;</a>
+        <a href="{{ sec.cta_url|default:'/shop/' }}" class="sa-u-359090c2d sa-u-117ec720e sa-u-08cc9b1d4 sa-u-e83a7042b sa-u-476db63b3 sa-u-f673f4a7d">{{ sec.cta_text|default:"Explore All" }} &rarr;</a>
       </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="sa-u-f3c543ad5 sa-u-8e75e3db4 sa-u-d59f314ff sa-u-0d304f904">
         {% for product in item.products %}
           {% include "partials/product_card.html" with product=product %}
         {% endfor %}
@@ -162,41 +162,41 @@
 {% endfor %}
 
 <!-- 4. Our Values — Fine-Line Engraved Illustrations on Warm Ivory -->
-<section class="bg-[#F6F1EA] py-16 md:py-24 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-5xl mx-auto">
-    <h2 class="font-editorial italic text-3xl text-[#24191A] mb-12">Our Values</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+<section class="sa-u-cfa1f263e sa-u-02cafd385 sa-u-1c7b6e980 sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-6aeb2e950">
+  <div class="sa-u-5f6f30318 sa-u-0e12dc7de">
+    <h2 class="sa-u-bfa631fa6 sa-u-90665ca6c sa-u-751fb0d10 sa-u-9139eb338 sa-u-2cad2f156">Our Values</h2>
+    <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-9a638cfe8 sa-u-bbabe1ad9">
       <!-- Value 1 -->
-      <div class="space-y-4">
-        <svg class="w-24 h-24 text-[#4B181E]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+      <div class="sa-u-3e7ce58d6">
+        <svg class="sa-u-69da7e4ff sa-u-9678c61ea sa-u-476db63b3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
           <circle cx="35" cy="70" r="14"/><circle cx="65" cy="70" r="14"/>
           <path d="M44 58L66 24M56 58L34 24M50 18v34"/>
           <path d="M40 32c-8-6-16-2-14 6 6 2 12-1 14-6zM60 32c8-6 16-2 14 6-6 2-12-1-14-6z"/>
         </svg>
-        <h3 class="font-editorial text-2xl text-[#24191A]">Curate With Intention</h3>
-        <p class="text-xs text-[#5A494B] leading-relaxed">
+        <h3 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-9139eb338">Curate With Intention</h3>
+        <p class="sa-u-359090c2d sa-u-18742778c sa-u-6b189c6ed">
           Every collection is deliberately composed, favouring thoughtful detail and enduring form over fleeting trends.
         </p>
       </div>
       <!-- Value 2 -->
-      <div class="space-y-4">
-        <svg class="w-24 h-24 text-[#4B181E]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+      <div class="sa-u-3e7ce58d6">
+        <svg class="sa-u-69da7e4ff sa-u-9678c61ea sa-u-476db63b3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
           <path d="M50 18v64M50 34c-16-8-26 2-20 14 8 4 16 0 20-14zM50 48c16-8 26 2 20 14-8 4-16 0-20-14z"/>
           <circle cx="50" cy="24" r="6"/>
         </svg>
-        <h3 class="font-editorial text-2xl text-[#24191A]">Honour Provenance</h3>
-        <p class="text-xs text-[#5A494B] leading-relaxed">
+        <h3 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-9139eb338">Honour Provenance</h3>
+        <p class="sa-u-359090c2d sa-u-18742778c sa-u-6b189c6ed">
           Each piece reflects India's rich textile and artisanal heritage, giving every creation an unmistakable identity.
         </p>
       </div>
       <!-- Value 3 -->
-      <div class="space-y-4">
-        <svg class="w-24 h-24 text-[#4B181E]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+      <div class="sa-u-3e7ce58d6">
+        <svg class="sa-u-69da7e4ff sa-u-9678c61ea sa-u-476db63b3" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
           <path d="M22 76h56M28 76V46l11-12 11 12 11-12 11 12v30"/>
           <path d="M50 18l5 10h-10l5-10zM39 58v18M50 54v22M61 58v18"/>
         </svg>
-        <h3 class="font-editorial text-2xl text-[#24191A]">Preserve Elegance</h3>
-        <p class="text-xs text-[#5A494B] leading-relaxed">
+        <h3 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-9139eb338">Preserve Elegance</h3>
+        <p class="sa-u-359090c2d sa-u-18742778c sa-u-6b189c6ed">
           Crafted with fine finishes and timeless proportions so every garment and accessory remains cherished for years.
         </p>
       </div>
@@ -205,16 +205,16 @@
 </section>
 
 <!-- 5. Royal Burgundy Filigree Manifesto Banner -->
-<section class="bg-[#4B181E] text-[#F6F1EA] py-16 md:py-20 px-4">
-  <div class="max-w-4xl mx-auto border border-[#C5A059]/45 p-3 rounded-sm">
-    <div class="border border-[#C5A059]/30 py-14 px-6 sm:px-14 text-center relative">
-      <blockquote class="font-editorial text-2xl sm:text-4xl md:text-5xl leading-snug text-[#FAF7F2]">
+<section class="sa-u-533f9b515 sa-u-f8a512cdd sa-u-02cafd385 sa-u-341f69179 sa-u-f0faeb26d">
+  <div class="sa-u-cf3893e36 sa-u-0e12dc7de sa-u-ca6bcd4b6 sa-u-af12e5a7c sa-u-eb6e8b881 sa-u-36d446929">
+    <div class="sa-u-ca6bcd4b6 sa-u-181fc409b sa-u-f2fa03b29 sa-u-f92d02360 sa-u-9f2530454 sa-u-ca6bf6303 sa-u-d89972fe1">
+      <blockquote class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-a8e2faff0 sa-u-2183f54f9 sa-u-e25ca6535 sa-u-d92e1c8b0">
         &ldquo;The Finest Craft Exists For<br>
-        Only <em class="italic text-[#E7D3A8]">A Moment.</em><br>
+        Only <em class="sa-u-90665ca6c sa-u-8e2557268">A Moment.</em><br>
         We Believe That Moment Is<br>
         Worth Preserving.&rdquo;
       </blockquote>
-      <p class="mt-6 text-[10px] uppercase tracking-[0.3em] text-[#C5A059]">Shivani Arts &middot; Atelier Manifesto</p>
+      <p class="sa-u-31f255331 sa-u-1dc571a36 sa-u-117ec720e sa-u-bf7342eeb sa-u-3bf3a3cae">Shivani Arts &middot; Atelier Manifesto</p>
     </div>
   </div>
 </section>

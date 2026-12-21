@@ -1,24 +1,24 @@
 {% extends "dashboard/base_dashboard.html" %}
 {% block page_heading %}Categories{% endblock %}
 {% block content %}
-<div class="flex justify-end mb-4">
-  <a href="{% url 'dashboard:category_create' %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-sm font-semibold">+ New Category</a>
+<div class="sa-u-60fbb7713 sa-u-77c08e015 sa-u-da019856f">
+  <a href="{% url 'dashboard:category_create' %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-fc7473ca0 sa-u-e83a7042b">+ New Category</a>
 </div>
-<div class="bg-white border border-[#E7DFD3] rounded-xl overflow-x-auto">
-  <table class="w-full text-sm text-left">
-    <thead class="bg-[#FAF7F2] text-xs uppercase text-stone-600 border-b border-[#E7DFD3]">
-      <tr><th class="px-4 py-3">Category Path</th><th class="px-4 py-3">Products</th><th class="px-4 py-3">Active</th><th class="px-4 py-3 text-right">Action</th></tr>
+<div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-1384f66f4">
+  <table class="sa-u-6da6a3c3f sa-u-fc7473ca0 sa-u-2eba0d65d">
+    <thead class="sa-u-5863e9834 sa-u-359090c2d sa-u-117ec720e sa-u-5b37f4a08 sa-u-65fdbade2 sa-u-44285efe1">
+      <tr><th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Category Path</th><th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Products</th><th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Active</th><th class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-308fc069e">Action</th></tr>
     </thead>
-    <tbody class="divide-y divide-[#E7DFD3]">
+    <tbody class="sa-u-fa6acbf81 sa-u-cbc92ae68">
       {% for cat in categories %}
         <tr>
-          <td class="px-4 py-3 font-medium text-[#14213D]">{{ cat.full_path_name }}</td>
-          <td class="px-4 py-3">{{ cat.product_count }}</td>
-          <td class="px-4 py-3">{{ cat.is_active|yesno:"Yes,No" }}</td>
-          <td class="px-4 py-3 text-right"><a href="{% url 'dashboard:category_edit' cat.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a></td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-2689f3958 sa-u-f63399dab">{{ cat.full_path_name }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f">{{ cat.product_count }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f">{{ cat.is_active|yesno:"Yes,No" }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-308fc069e"><a href="{% url 'dashboard:category_edit' cat.id %}" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Edit</a></td>
         </tr>
       {% empty %}
-        <tr><td colspan="4" class="px-4 py-8 text-center text-stone-500">No categories created yet.</td></tr>
+        <tr><td colspan="4" class="sa-u-f0faeb26d sa-u-a1f611f02 sa-u-ca6bf6303 sa-u-e71756fa5">No categories created yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

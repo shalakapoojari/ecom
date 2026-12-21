@@ -4,31 +4,31 @@
 {% block meta_description %}{{ product.meta_description|default:product.short_description }}{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="sa-u-726bb2cc9 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-6aeb2e950 sa-u-1100bef66">
   <!-- Breadcrumb -->
-  <nav class="text-xs text-stone-500 mb-6 flex items-center gap-2">
-    <a href="{% url 'storefront:home' %}" class="hover:text-[#6B1D2F]">Home</a>
+  <nav class="sa-u-359090c2d sa-u-e71756fa5 sa-u-b6777c6db sa-u-60fbb7713 sa-u-3960ffc24 sa-u-77a2a20e9">
+    <a href="{% url 'storefront:home' %}" class="sa-u-b954069fd">Home</a>
     <span>/</span>
-    <a href="{{ product.category.get_absolute_url }}" class="hover:text-[#6B1D2F]">{{ product.category.name }}</a>
+    <a href="{{ product.category.get_absolute_url }}" class="sa-u-b954069fd">{{ product.category.name }}</a>
     <span>/</span>
-    <span class="text-[#14213D] font-medium">{{ product.name }}</span>
+    <span class="sa-u-f63399dab sa-u-2689f3958">{{ product.name }}</span>
   </nav>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+  <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-2f27a80ed sa-u-bd6f1fbef sa-u-74fb792a3">
     <!-- Multi-image Gallery -->
-    <div class="space-y-4">
-      <div class="aspect-[4/5] bg-white border border-[#E7DFD3] rounded-xl overflow-hidden">
+    <div class="sa-u-3e7ce58d6">
+      <div class="sa-u-a1e9513e0 sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-2cd02d11d">
         {% if product.primary_image %}
-          <img id="main-product-image" src="{{ product.primary_image.image.url }}"{% if product.primary_image.srcset %} srcset="{{ product.primary_image.srcset }}" sizes="(max-width: 1024px) 100vw, 50vw"{% endif %} width="{{ product.primary_image.width|default:800 }}" height="{{ product.primary_image.height|default:1000 }}" fetchpriority="high" decoding="async" alt="{{ product.primary_image.alt_text|default:product.name }}" class="w-full h-full object-cover">
+          <img id="main-product-image" src="{{ product.primary_image.image.url }}"{% if product.primary_image.srcset %} srcset="{{ product.primary_image.srcset }}" sizes="(max-width: 1024px) 100vw, 50vw"{% endif %} width="{{ product.primary_image.width|default:800 }}" height="{{ product.primary_image.height|default:1000 }}" fetchpriority="high" decoding="async" alt="{{ product.primary_image.alt_text|default:product.name }}" class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-7d85d0c21">
         {% else %}
-          <div class="w-full h-full flex items-center justify-center text-stone-400">No Image Available</div>
+          <div class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-87e3c0066">No Image Available</div>
         {% endif %}
       </div>
       {% if product.prefetched_images|length > 1 %}
-        <div class="grid grid-cols-5 gap-3">
+        <div class="sa-u-f3c543ad5 sa-u-931228bbb sa-u-1004c0c39">
           {% for img in product.prefetched_images %}
-            <button type="button" class="product-thumbnail aspect-square rounded-lg overflow-hidden border border-[#E7DFD3] hover:border-[#6B1D2F] focus:outline-none" data-image-src="{{ img.image.url }}" data-image-srcset="{{ img.srcset }}">
-              <img src="{{ img.image.url }}"{% if img.srcset %} srcset="{{ img.srcset }}" sizes="20vw"{% endif %} width="{{ img.width|default:400 }}" height="{{ img.height|default:500 }}" loading="lazy" decoding="async" alt="{{ img.alt_text|default:product.name }}" class="w-full h-full object-cover">
+            <button type="button" class="product-thumbnail sa-u-b59cd297c sa-u-5f22e64f2 sa-u-2cd02d11d sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-33a44af07 sa-u-55d048ebf" data-image-src="{{ img.image.url }}" data-image-srcset="{{ img.srcset }}">
+              <img src="{{ img.image.url }}"{% if img.srcset %} srcset="{{ img.srcset }}" sizes="20vw"{% endif %} width="{{ img.width|default:400 }}" height="{{ img.height|default:500 }}" loading="lazy" decoding="async" alt="{{ img.alt_text|default:product.name }}" class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-7d85d0c21">
             </button>
           {% endfor %}
         </div>
@@ -36,74 +36,74 @@
     </div>
 
     <!-- Product Info & Variant Selector -->
-    <div class="space-y-6">
+    <div class="sa-u-b3542e058">
       <div>
-        <p class="text-xs uppercase tracking-[0.2em] text-[#C5A059] font-semibold">{{ product.category.full_path_name }}</p>
-        <h1 class="font-editorial text-4xl sm:text-5xl text-[#14213D] mt-1">{{ product.name }}</h1>
+        <p class="sa-u-359090c2d sa-u-117ec720e sa-u-2da1a7016 sa-u-3bf3a3cae sa-u-e83a7042b">{{ product.category.full_path_name }}</p>
+        <h1 class="sa-u-bfa631fa6 sa-u-a95699d97 sa-u-7324713c5 sa-u-f63399dab sa-u-b6b02c0eb">{{ product.name }}</h1>
         {% if product.short_description %}
-          <p class="text-stone-600 mt-2">{{ product.short_description }}</p>
+          <p class="sa-u-5b37f4a08 sa-u-50d0d216a">{{ product.short_description }}</p>
         {% endif %}
       </div>
 
-      <div class="flex items-baseline gap-3">
-        <span id="variant-price" class="text-2xl font-semibold text-[#6B1D2F]">{{ product.display_price|inr }}</span>
-        <span id="variant-compare-price" class="text-sm text-stone-400 line-through hidden"></span>
-        <span id="variant-stock-badge" class="ml-auto text-xs font-medium px-2.5 py-1 rounded-full bg-[#F5EFE6] text-[#14213D]"></span>
+      <div class="sa-u-60fbb7713 sa-u-b7012bb24 sa-u-1004c0c39">
+        <span id="variant-price" class="sa-u-3febee094 sa-u-e83a7042b sa-u-42d34b224">{{ product.display_price|inr }}</span>
+        <span id="variant-compare-price" class="sa-u-fc7473ca0 sa-u-87e3c0066 sa-u-093ca5623 sa-u-99d72c7fc"></span>
+        <span id="variant-stock-badge" class="sa-u-fb56d9cff sa-u-359090c2d sa-u-2689f3958 sa-u-0b91436de sa-u-660d2effb sa-u-ac204c108 sa-u-ec769acc9 sa-u-f63399dab"></span>
       </div>
 
       {% if variants %}
-        <form method="post" action="{% url 'cart:add' %}" class="space-y-5 pt-2 border-t border-[#E7DFD3]">
+        <form method="post" action="{% url 'cart:add' %}" class="sa-u-b43b4c086 sa-u-f46b61a9b sa-u-b950dda29 sa-u-44285efe1">
           {% csrf_token %}
           <input type="hidden" name="variant_id" id="selected-variant-id" value="{{ variants.0.id }}">
-          <div id="variant-axis-selectors" class="space-y-3"></div>
+          <div id="variant-axis-selectors" class="sa-u-6ed543e2f"></div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-2">Select Option / Colour</label>
-            <div class="flex flex-wrap gap-2.5" id="variant-buttons">
+            <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-09b468cdb sa-u-a77ed4d90">Select Option / Colour</label>
+            <div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-7e9a2a250" id="variant-buttons">
               {% for v in variants %}
                 <button type="button"
                         data-variant-id="{{ v.id }}"
-                        class="variant-btn px-4 py-2 rounded-md border text-sm flex items-center gap-2 transition-colors {% if forloop.first %}border-[#6B1D2F] bg-[#6B1D2F]/5 text-[#6B1D2F] font-semibold{% else %}border-stone-300 bg-white text-stone-700 hover:border-[#14213D]{% endif %}">
+                        class="variant-btn sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-fc7473ca0 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-77a2a20e9 sa-u-ceb69a6b0{% if forloop.first %}sa-u-5ea7f8c27 sa-u-f354ca81b sa-u-42d34b224 sa-u-e83a7042b{% else %}sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-09b468cdb sa-u-3bdd1ee44{% endif %}">
                   {% if v.color_hex %}
-                    <span class="variant-color-swatch w-3.5 h-3.5 rounded-full border border-stone-300" data-color="{{ v.color_hex }}"></span>
+                    <span class="variant-color-swatch sa-u-bf600f8e0 sa-u-7fc7f732b sa-u-ac204c108 sa-u-ca6bcd4b6 sa-u-0fe87cd67" data-color="{{ v.color_hex }}"></span>
                   {% endif %}
                   <span>{{ v.name }}</span>
                 </button>
               {% endfor %}
             </div>
-            <p class="text-xs text-stone-500 mt-2">SKU: <span id="variant-sku">{{ variants.0.sku }}</span></p>
+            <p class="sa-u-359090c2d sa-u-e71756fa5 sa-u-50d0d216a">SKU: <span id="variant-sku">{{ variants.0.sku }}</span></p>
           </div>
 
-          <div class="flex items-center gap-4">
-            <div class="w-24">
-              <label class="sr-only" for="qty-input">Quantity</label>
-              <input id="qty-input" type="number" name="quantity" value="1" min="1" max="10" class="w-full rounded-md border border-stone-300 px-3 py-2.5 text-sm text-center">
+          <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-0c3bc9856">
+            <div class="sa-u-69da7e4ff">
+              <label class="sa-u-2daa8e5e2" for="qty-input">Quantity</label>
+              <input id="qty-input" type="number" name="quantity" value="1" min="1" max="10" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0e17f2bd9 sa-u-e7ee55ac7 sa-u-fc7473ca0 sa-u-ca6bf6303">
             </div>
-            <button id="add-to-bag-btn" type="submit" class="flex-1 py-3 px-6 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-semibold text-sm tracking-wide hover:bg-[#541524] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            <button id="add-to-bag-btn" type="submit" class="sa-u-36e579c0b sa-u-1b2d54a3f sa-u-f92d02360 sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-e83a7042b sa-u-fc7473ca0 sa-u-8baf13a3e sa-u-75634c1f0 sa-u-ceb69a6b0 sa-u-b29d8adba sa-u-5f533b3a7">
               Add to Bag
             </button>
           </div>
         </form>
       {% else %}
-        <div class="p-4 rounded-md bg-[#F5EFE6] text-sm text-[#14213D]">Currently unavailable.</div>
+        <div class="sa-u-8e63407b5 sa-u-421ac2be5 sa-u-ec769acc9 sa-u-fc7473ca0 sa-u-f63399dab">Currently unavailable.</div>
       {% endif %}
 
       {% if product.description %}
-        <div class="pt-4 border-t border-[#E7DFD3]">
-          <h2 class="font-editorial text-2xl text-[#14213D] mb-2">Description</h2>
-          <div class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">{{ product.description }}</div>
+        <div class="sa-u-173fa8f06 sa-u-b950dda29 sa-u-44285efe1">
+          <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab sa-u-a77ed4d90">Description</h2>
+          <div class="sa-u-fc7473ca0 sa-u-09b468cdb sa-u-6b189c6ed sa-u-3404bdae3">{{ product.description }}</div>
         </div>
       {% endif %}
 
       <!-- Dynamic Category Attributes -->
       {% if attributes %}
-        <div class="pt-4 border-t border-[#E7DFD3]">
-          <h2 class="font-editorial text-2xl text-[#14213D] mb-3">Specifications</h2>
-          <dl class="divide-y divide-[#E7DFD3] border border-[#E7DFD3] rounded-lg bg-white">
+        <div class="sa-u-173fa8f06 sa-u-b950dda29 sa-u-44285efe1">
+          <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab sa-u-1bb883263">Specifications</h2>
+          <dl class="sa-u-fa6acbf81 sa-u-cbc92ae68 sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5f22e64f2 sa-u-5e10cdb8f">
             {% for attr in attributes %}
-              <div class="px-4 py-2.5 grid grid-cols-3 text-sm">
-                <dt class="font-medium text-stone-600">{{ attr.name }}</dt>
-                <dd class="col-span-2 text-[#1F2421]">{{ attr.value }}</dd>
+              <div class="sa-u-f0faeb26d sa-u-e7ee55ac7 sa-u-f3c543ad5 sa-u-be2e831be sa-u-fc7473ca0">
+                <dt class="sa-u-2689f3958 sa-u-5b37f4a08">{{ attr.name }}</dt>
+                <dd class="sa-u-40efc065c sa-u-d0d28ccc4">{{ attr.value }}</dd>
               </div>
             {% endfor %}
           </dl>
@@ -114,9 +114,9 @@
 
   <!-- Related Products -->
   {% if related_products %}
-    <section class="mt-20 pt-10 border-t border-[#E7DFD3]">
-      <h2 class="font-editorial text-3xl text-[#14213D] mb-6">You May Also Love</h2>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <section class="sa-u-01c2eb80c sa-u-e193b5045 sa-u-b950dda29 sa-u-44285efe1">
+      <h2 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-f63399dab sa-u-b6777c6db">You May Also Love</h2>
+      <div class="sa-u-f3c543ad5 sa-u-8e75e3db4 sa-u-d59f314ff sa-u-0d304f904">
         {% for rp in related_products %}
           {% include "partials/product_card.html" with product=rp %}
         {% endfor %}

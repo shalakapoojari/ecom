@@ -2,152 +2,152 @@
 {% load core_tags %}
 {% block page_heading %}Order {{ order.order_number }}{% endblock %}
 {% block content %}
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-  <div class="lg:col-span-2 space-y-6">
+<div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-19d9b25e8 sa-u-0d304f904">
+  <div class="sa-u-422d10025 sa-u-b3542e058">
     <!-- Items Snapshot -->
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
-      <h2 class="font-semibold text-[#14213D] mb-4">Order Items (Immutable Snapshot)</h2>
-      <div class="divide-y divide-[#E7DFD3] text-sm">
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-da019856f">Order Items (Immutable Snapshot)</h2>
+      <div class="sa-u-fa6acbf81 sa-u-cbc92ae68 sa-u-fc7473ca0">
         {% for item in order.items.all %}
-          <div class="py-3 flex justify-between">
+          <div class="sa-u-1b2d54a3f sa-u-60fbb7713 sa-u-8ef2268ef">
             <div>
-              <p class="font-medium text-[#14213D]">{{ item.product_name }}</p>
-              <p class="text-xs text-stone-500">{{ item.variant_name }} &middot; SKU: {{ item.sku }} &middot; {{ item.unit_price|inr }} &times; {{ item.quantity }}</p>
+              <p class="sa-u-2689f3958 sa-u-f63399dab">{{ item.product_name }}</p>
+              <p class="sa-u-359090c2d sa-u-e71756fa5">{{ item.variant_name }} &middot; SKU: {{ item.sku }} &middot; {{ item.unit_price|inr }} &times; {{ item.quantity }}</p>
             </div>
-            <span class="font-semibold">{{ item.line_total|inr }}</span>
+            <span class="sa-u-e83a7042b">{{ item.line_total|inr }}</span>
           </div>
         {% endfor %}
       </div>
-      <div class="mt-4 pt-3 border-t border-[#E7DFD3] text-sm text-right space-y-1">
+      <div class="sa-u-0ab866722 sa-u-ce335a8e4 sa-u-b950dda29 sa-u-44285efe1 sa-u-fc7473ca0 sa-u-308fc069e sa-u-da7c36cd8">
         <p>Subtotal: {{ order.subtotal|inr }} &middot; Shipping: {{ order.shipping_cost|inr }}</p>
-        <p class="text-base font-bold text-[#6B1D2F]">Total: {{ order.total_amount|inr }}</p>
+        <p class="sa-u-4ee734926 sa-u-69450ef14 sa-u-42d34b224">Total: {{ order.total_amount|inr }}</p>
       </div>
     </div>
 
     <!-- Shipments & Tracking Events -->
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-5">
-      <h2 class="font-semibold text-[#14213D]">Shipments &amp; Tracking</h2>
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-b43b4c086">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab">Shipments &amp; Tracking</h2>
       {% for ship in order.shipments.all %}
-        <div class="border border-[#E7DFD3] rounded-lg p-4 space-y-3">
-          <div class="flex flex-wrap justify-between text-sm">
+        <div class="sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5f22e64f2 sa-u-8e63407b5 sa-u-6ed543e2f">
+          <div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-8ef2268ef sa-u-fc7473ca0">
             <div>
-              <p class="font-semibold text-[#14213D]">{{ ship.courier_name }} &mdash; {{ ship.tracking_number }}</p>
-              <p class="text-xs text-stone-500">Status: {{ ship.get_status_display }}</p>
+              <p class="sa-u-e83a7042b sa-u-f63399dab">{{ ship.courier_name }} &mdash; {{ ship.tracking_number }}</p>
+              <p class="sa-u-359090c2d sa-u-e71756fa5">Status: {{ ship.get_status_display }}</p>
             </div>
             {% if ship.tracking_url %}
-              <a href="{{ ship.tracking_url }}" target="_blank" class="text-xs text-[#6B1D2F] hover:underline">Tracking URL &rarr;</a>
+              <a href="{{ ship.tracking_url }}" target="_blank" class="sa-u-359090c2d sa-u-42d34b224 sa-u-f673f4a7d">Tracking URL &rarr;</a>
             {% endif %}
           </div>
-          <ul class="text-xs space-y-1.5 border-l-2 border-[#C5A059] pl-3">
+          <ul class="sa-u-359090c2d sa-u-5a2508227 sa-u-f57e75309 sa-u-284341e08 sa-u-81976f3f2">
             {% for ev in ship.events.all %}
               <li><strong>{{ ev.get_status_display }}</strong> {% if ev.location %}({{ ev.location }}){% endif %} &mdash; {{ ev.description }}</li>
             {% endfor %}
           </ul>
-          <form method="post" action="{% url 'dashboard:shipment_event_add' ship.id %}" class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-[#E7DFD3]">
+          <form method="post" action="{% url 'dashboard:shipment_event_add' ship.id %}" class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-898c0bcba sa-u-77a2a20e9 sa-u-f46b61a9b sa-u-b950dda29 sa-u-44285efe1">
             {% csrf_token %}
             {{ event_form.status }}
             {{ event_form.location }}
             {{ event_form.description }}
-            <button type="submit" class="px-3 py-2 rounded bg-[#14213D] text-white text-xs font-semibold">Add Milestone</button>
+            <button type="submit" class="sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-07389a777 sa-u-838b2078f sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">Add Milestone</button>
           </form>
         </div>
       {% endfor %}
 
-      <form method="post" action="{% url 'dashboard:shipment_create' order.order_number %}" class="pt-4 border-t border-[#E7DFD3] space-y-3">
+      <form method="post" action="{% url 'dashboard:shipment_create' order.order_number %}" class="sa-u-173fa8f06 sa-u-b950dda29 sa-u-44285efe1 sa-u-6ed543e2f">
         {% csrf_token %}
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-600">Create New Shipment (Sends Shipped Email)</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <h3 class="sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-5b37f4a08">Create New Shipment (Sends Shipped Email)</h3>
+        <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-e00ad8164 sa-u-1004c0c39">
           {% for field in shipment_form %}
             <div>
-              <label class="block text-[11px] font-semibold uppercase text-stone-600 mb-1">{{ field.label }}</label>
+              <label class="sa-u-0214b4b35 sa-u-d058ca6de sa-u-e83a7042b sa-u-117ec720e sa-u-5b37f4a08 sa-u-65281709d">{{ field.label }}</label>
               {{ field }}
             </div>
           {% endfor %}
         </div>
-        <button type="submit" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-xs font-semibold">Save Shipment &amp; Notify Customer</button>
+        <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">Save Shipment &amp; Notify Customer</button>
       </form>
     </div>
 
     <!-- Payment Attempts -->
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
-      <h2 class="font-semibold text-[#14213D] mb-3">Razorpay Payment Attempts</h2>
-      <div class="divide-y divide-[#E7DFD3] text-xs">
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-1bb883263">Razorpay Payment Attempts</h2>
+      <div class="sa-u-fa6acbf81 sa-u-cbc92ae68 sa-u-359090c2d">
         {% for p in order.payments.all %}
-          <div class="py-2 flex justify-between">
+          <div class="sa-u-03b4dd7f1 sa-u-60fbb7713 sa-u-8ef2268ef">
             <div>
-              <p class="font-mono">{{ p.razorpay_order_id }} {% if p.razorpay_payment_id %}/ {{ p.razorpay_payment_id }}{% endif %}</p>
-              {% if p.failure_description %}<p class="text-red-700">{{ p.failure_description }}</p>{% endif %}
+              <p class="sa-u-0e65706bc">{{ p.razorpay_order_id }} {% if p.razorpay_payment_id %}/ {{ p.razorpay_payment_id }}{% endif %}</p>
+              {% if p.failure_description %}<p class="sa-u-f3376ad26">{{ p.failure_description }}</p>{% endif %}
             </div>
-            <span class="font-semibold">{{ p.get_status_display }} (Attempt #{{ p.attempt_number }})</span>
+            <span class="sa-u-e83a7042b">{{ p.get_status_display }} (Attempt #{{ p.attempt_number }})</span>
           </div>
         {% empty %}
-          <p class="text-stone-500">No payment attempts yet.</p>
+          <p class="sa-u-e71756fa5">No payment attempts yet.</p>
         {% endfor %}
       </div>
     </div>
   </div>
 
   <!-- Right Column: Customer & Status Controls -->
-  <div class="space-y-6">
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-3 text-sm">
-      <h2 class="font-semibold text-[#14213D]">Customer &amp; Shipping</h2>
+  <div class="sa-u-b3542e058">
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-6ed543e2f sa-u-fc7473ca0">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab">Customer &amp; Shipping</h2>
       <p><strong>{{ order.customer_name }}</strong></p>
-      <p class="text-stone-600">{{ order.customer_email }}<br>{{ order.customer_phone }}</p>
-      <p class="text-stone-700 pt-2 border-t border-[#E7DFD3]">{{ order.full_shipping_address }}</p>
+      <p class="sa-u-5b37f4a08">{{ order.customer_email }}<br>{{ order.customer_phone }}</p>
+      <p class="sa-u-09b468cdb sa-u-f46b61a9b sa-u-b950dda29 sa-u-44285efe1">{{ order.full_shipping_address }}</p>
       {% if order.customer_notes %}
-        <p class="text-xs bg-[#FAF7F2] p-2 rounded">Note: {{ order.customer_notes }}</p>
+        <p class="sa-u-359090c2d sa-u-5863e9834 sa-u-7660b4509 sa-u-07389a777">Note: {{ order.customer_notes }}</p>
       {% endif %}
     </div>
 
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-4">
-      <h2 class="font-semibold text-[#14213D]">Order Actions</h2>
-      <div class="text-xs space-y-1 text-stone-600 pb-2 border-b border-[#E7DFD3]">
-        <p>Status: <strong class="text-[#14213D]">{{ order.get_status_display }}</strong></p>
-        <p>Payment: <strong class="text-[#14213D]">{{ order.get_payment_status_display }}</strong></p>
-        <p>Fulfillment: <strong class="text-[#14213D]">{{ order.get_fulfillment_status_display }}</strong></p>
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-3e7ce58d6">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab">Order Actions</h2>
+      <div class="sa-u-359090c2d sa-u-da7c36cd8 sa-u-5b37f4a08 sa-u-f4cc511ff sa-u-65fdbade2 sa-u-44285efe1">
+        <p>Status: <strong class="sa-u-f63399dab">{{ order.get_status_display }}</strong></p>
+        <p>Payment: <strong class="sa-u-f63399dab">{{ order.get_payment_status_display }}</strong></p>
+        <p>Fulfillment: <strong class="sa-u-f63399dab">{{ order.get_fulfillment_status_display }}</strong></p>
       </div>
 
-      <div class="space-y-2">
+      <div class="sa-u-6f7e013d6">
         {% if order.status == "CONFIRMED" %}
           <form method="post" action="{% url 'dashboard:order_transition' order.order_number %}">
             {% csrf_token %}<input type="hidden" name="action" value="mark_processing">
-            <button type="submit" class="w-full py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold">Mark Processing</button>
+            <button type="submit" class="sa-u-6da6a3c3f sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-838b2078f sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">Mark Processing</button>
           </form>
         {% endif %}
         {% if order.status == "SHIPPED" %}
           <form method="post" action="{% url 'dashboard:order_transition' order.order_number %}">
             {% csrf_token %}<input type="hidden" name="action" value="deliver">
-            <button type="submit" class="w-full py-2 rounded-md bg-emerald-700 text-white text-xs font-semibold">Mark Delivered</button>
+            <button type="submit" class="sa-u-6da6a3c3f sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-5ce18b356 sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">Mark Delivered</button>
           </form>
         {% endif %}
       </div>
 
       {% if order.payment_status in "PAID,PARTIALLY_REFUNDED" %}
-        <form method="post" action="{% url 'dashboard:order_refund' order.order_number %}" class="pt-3 border-t border-[#E7DFD3] space-y-2">
+        <form method="post" action="{% url 'dashboard:order_refund' order.order_number %}" class="sa-u-ce335a8e4 sa-u-b950dda29 sa-u-44285efe1 sa-u-6f7e013d6">
           {% csrf_token %}
-          <h3 class="text-xs font-semibold uppercase text-stone-600">Issue Razorpay Refund</h3>
+          <h3 class="sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-5b37f4a08">Issue Razorpay Refund</h3>
           <input type="hidden" name="idempotency_key" value="{{ refund_request_key }}">
-          <input type="number" step="0.01" name="amount" placeholder="Full amount (or partial)" class="w-full rounded border border-stone-300 px-2.5 py-1.5 text-xs">
-          <input type="text" name="reason" placeholder="Reason for refund" class="w-full rounded border border-stone-300 px-2.5 py-1.5 text-xs">
-          <label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" name="restock" value="1"> Restock all remaining quantities</label>
-          <div class="space-y-1.5 border-t pt-2">
-            <p class="text-[11px] text-stone-500">Or enter quantities to restock for specific items:</p>
+          <input type="number" step="0.01" name="amount" placeholder="Full amount (or partial)" class="sa-u-6da6a3c3f sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0b91436de sa-u-ec0091ee0 sa-u-359090c2d">
+          <input type="text" name="reason" placeholder="Reason for refund" class="sa-u-6da6a3c3f sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-0b91436de sa-u-ec0091ee0 sa-u-359090c2d">
+          <label class="sa-u-52083e7da sa-u-3960ffc24 sa-u-58284b4ea sa-u-359090c2d"><input type="checkbox" name="restock" value="1"> Restock all remaining quantities</label>
+          <div class="sa-u-5a2508227 sa-u-b950dda29 sa-u-f46b61a9b">
+            <p class="sa-u-d058ca6de sa-u-e71756fa5">Or enter quantities to restock for specific items:</p>
             {% for item in order.items.all %}
-              <label class="flex items-center justify-between gap-2 text-xs">
+              <label class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-77a2a20e9 sa-u-359090c2d">
                 <span>{{ item.product_name }} ({{ item.restocked_quantity }}/{{ item.quantity }} already restocked)</span>
-                <input type="number" min="0" max="{{ item.quantity }}" name="restock_qty_{{ item.id }}" class="w-16 rounded border border-stone-300 px-2 py-1" aria-label="Quantity to restock for {{ item.product_name }}">
+                <input type="number" min="0" max="{{ item.quantity }}" name="restock_qty_{{ item.id }}" class="sa-u-baceed346 sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-d5eab218a sa-u-660d2effb" aria-label="Quantity to restock for {{ item.product_name }}">
               </label>
             {% endfor %}
           </div>
-          <button type="submit" class="w-full py-2 rounded-md bg-amber-700 text-white text-xs font-semibold">Process Refund</button>
+          <button type="submit" class="sa-u-6da6a3c3f sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-4bd8a886f sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">Process Refund</button>
         </form>
       {% endif %}
 
       {% if order.refunds.all %}
-        <div class="pt-3 border-t border-[#E7DFD3] space-y-2">
-          <h3 class="text-xs font-semibold uppercase text-stone-600">Refund History</h3>
+        <div class="sa-u-ce335a8e4 sa-u-b950dda29 sa-u-44285efe1 sa-u-6f7e013d6">
+          <h3 class="sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-5b37f4a08">Refund History</h3>
           {% for refund in order.refunds.all %}
-            <div class="text-xs flex justify-between gap-2">
+            <div class="sa-u-359090c2d sa-u-60fbb7713 sa-u-8ef2268ef sa-u-77a2a20e9">
               <span>{{ refund.reason }} · {{ refund.created_at|date:"d M Y, h:i A" }}</span>
               <strong>{{ refund.amount|inr }} · {{ refund.get_status_display }}</strong>
             </div>
@@ -156,9 +156,9 @@
       {% endif %}
 
       {% if order.status in "AWAITING_PAYMENT,CONFIRMED,PROCESSING" %}
-        <form method="post" action="{% url 'dashboard:order_cancel' order.order_number %}" class="pt-3 border-t border-[#E7DFD3]">
+        <form method="post" action="{% url 'dashboard:order_cancel' order.order_number %}" class="sa-u-ce335a8e4 sa-u-b950dda29 sa-u-44285efe1">
           {% csrf_token %}
-          <button type="submit" class="w-full py-2 rounded-md border border-red-300 text-red-700 text-xs font-semibold hover:bg-red-50">
+          <button type="submit" class="sa-u-6da6a3c3f sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-8097a2bcb sa-u-f3376ad26 sa-u-359090c2d sa-u-e83a7042b sa-u-10bdf9b09">
             Cancel Order &amp; Restore Stock
           </button>
         </form>
@@ -166,14 +166,14 @@
     </div>
 
     {% if order.events.exists %}
-      <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-3">
-        <h2 class="font-semibold text-[#14213D]">Audit Timeline</h2>
-        <ul class="space-y-2 text-xs border-l-2 border-[#C5A059] pl-3">
+      <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-6ed543e2f">
+        <h2 class="sa-u-e83a7042b sa-u-f63399dab">Audit Timeline</h2>
+        <ul class="sa-u-6f7e013d6 sa-u-359090c2d sa-u-f57e75309 sa-u-284341e08 sa-u-81976f3f2">
           {% for ev in order.events.all %}
             <li>
-              <p class="font-semibold text-[#14213D]">{{ ev.event_type }}</p>
-              <p class="text-stone-600">{{ ev.message }}</p>
-              <p class="text-[10px] text-stone-400">{{ ev.created_at|date:"d M Y, h:i A" }}</p>
+              <p class="sa-u-e83a7042b sa-u-f63399dab">{{ ev.event_type }}</p>
+              <p class="sa-u-5b37f4a08">{{ ev.message }}</p>
+              <p class="sa-u-1dc571a36 sa-u-87e3c0066">{{ ev.created_at|date:"d M Y, h:i A" }}</p>
             </li>
           {% endfor %}
         </ul>

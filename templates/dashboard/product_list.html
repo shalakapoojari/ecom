@@ -2,63 +2,63 @@
 {% load core_tags %}
 {% block page_heading %}Products &amp; Inventory{% endblock %}
 {% block content %}
-<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-  <form method="get" class="flex flex-wrap items-center gap-2">
-    <input type="text" name="q" value="{{ q }}" placeholder="Search name or SKU..." class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
-    <select name="category" class="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+<div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-0c3bc9856 sa-u-b6777c6db">
+  <form method="get" class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-77a2a20e9">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search name or SKU..." class="sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
+    <select name="category" class="sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-5e10cdb8f sa-u-0e17f2bd9 sa-u-03b4dd7f1 sa-u-fc7473ca0">
       <option value="">All Categories</option>
       {% for cat in categories %}
         <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.full_path_name }}</option>
       {% endfor %}
     </select>
-    <label class="inline-flex items-center gap-1.5 text-sm px-2">
+    <label class="sa-u-52083e7da sa-u-3960ffc24 sa-u-58284b4ea sa-u-fc7473ca0 sa-u-d5eab218a">
       <input type="checkbox" name="archived" value="1" {% if show_archived %}checked{% endif %}> Archived
     </label>
-    <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-sm">Filter</button>
+    <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-838b2078f sa-u-72a4c7cde sa-u-fc7473ca0">Filter</button>
   </form>
-  <a href="{% url 'dashboard:product_create' %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-sm font-semibold hover:bg-[#541524]">+ New Product</a>
+  <a href="{% url 'dashboard:product_create' %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-fc7473ca0 sa-u-e83a7042b sa-u-75634c1f0">+ New Product</a>
 </div>
 
-<div class="bg-white border border-[#E7DFD3] rounded-xl overflow-x-auto">
-  <table class="w-full text-sm text-left">
-    <thead class="bg-[#FAF7F2] text-xs uppercase text-stone-600 border-b border-[#E7DFD3]">
+<div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-1384f66f4">
+  <table class="sa-u-6da6a3c3f sa-u-fc7473ca0 sa-u-2eba0d65d">
+    <thead class="sa-u-5863e9834 sa-u-359090c2d sa-u-117ec720e sa-u-5b37f4a08 sa-u-65fdbade2 sa-u-44285efe1">
       <tr>
-        <th class="px-4 py-3">Product</th>
-        <th class="px-4 py-3">Category</th>
-        <th class="px-4 py-3">Base Price</th>
-        <th class="px-4 py-3">Total Stock</th>
-        <th class="px-4 py-3">Status</th>
-        <th class="px-4 py-3 text-right">Actions</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Product</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Category</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Base Price</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Total Stock</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f">Status</th>
+        <th class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-308fc069e">Actions</th>
       </tr>
     </thead>
-    <tbody class="divide-y divide-[#E7DFD3]">
+    <tbody class="sa-u-fa6acbf81 sa-u-cbc92ae68">
       {% for p in page_obj %}
         <tr>
-          <td class="px-4 py-3 font-medium text-[#14213D]">{{ p.name }}</td>
-          <td class="px-4 py-3 text-stone-600">{{ p.category.name }}</td>
-          <td class="px-4 py-3">{{ p.display_price|inr }}</td>
-          <td class="px-4 py-3">{{ p.total_stock }}</td>
-          <td class="px-4 py-3">
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-2689f3958 sa-u-f63399dab">{{ p.name }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-5b37f4a08">{{ p.category.name }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f">{{ p.display_price|inr }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f">{{ p.total_stock }}</td>
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f">
             {% if p.is_archived %}
-              <span class="px-2 py-0.5 rounded bg-stone-200 text-stone-700 text-xs">Archived</span>
+              <span class="sa-u-d5eab218a sa-u-465609a24 sa-u-07389a777 sa-u-1039457ca sa-u-09b468cdb sa-u-359090c2d">Archived</span>
             {% elif p.is_active %}
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs">Active</span>
+              <span class="sa-u-d5eab218a sa-u-465609a24 sa-u-07389a777 sa-u-4d8743a50 sa-u-ad1a07a8c sa-u-359090c2d">Active</span>
             {% else %}
-              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs">Draft</span>
+              <span class="sa-u-d5eab218a sa-u-465609a24 sa-u-07389a777 sa-u-735dd9722 sa-u-5c6230d2d sa-u-359090c2d">Draft</span>
             {% endif %}
           </td>
-          <td class="px-4 py-3 text-right space-x-2">
-            <a href="{% url 'dashboard:product_edit' p.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
-            <form method="post" action="{% url 'dashboard:product_archive_toggle' p.id %}" class="inline">
+          <td class="sa-u-f0faeb26d sa-u-1b2d54a3f sa-u-308fc069e sa-u-6fd96dc80">
+            <a href="{% url 'dashboard:product_edit' p.id %}" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Edit</a>
+            <form method="post" action="{% url 'dashboard:product_archive_toggle' p.id %}" class="sa-u-6e9937e7d">
               {% csrf_token %}
-              <button type="submit" class="text-xs text-stone-500 hover:text-stone-900">
+              <button type="submit" class="sa-u-359090c2d sa-u-e71756fa5 sa-u-025ad9438">
                 {% if p.is_archived %}Restore{% else %}Archive{% endif %}
               </button>
             </form>
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="6" class="px-4 py-8 text-center text-stone-500">No products found.</td></tr>
+        <tr><td colspan="6" class="sa-u-f0faeb26d sa-u-a1f611f02 sa-u-ca6bf6303 sa-u-e71756fa5">No products found.</td></tr>
       {% endfor %}
     </tbody>
   </table>

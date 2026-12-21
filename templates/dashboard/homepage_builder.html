@@ -1,47 +1,47 @@
 {% extends "dashboard/base_dashboard.html" %}
 {% block page_heading %}Homepage Builder{% endblock %}
 {% block content %}
-<div class="space-y-8">
-  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="font-semibold text-[#14213D]">Hero Banners</h2>
-      <a href="{% url 'dashboard:banner_create' %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-xs font-semibold">+ New Banner</a>
+<div class="sa-u-793f9e26e">
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1">
+    <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-da019856f">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab">Hero Banners</h2>
+      <a href="{% url 'dashboard:banner_create' %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">+ New Banner</a>
     </div>
-    <div class="divide-y divide-[#E7DFD3] text-sm">
+    <div class="sa-u-fa6acbf81 sa-u-cbc92ae68 sa-u-fc7473ca0">
       {% for b in banners %}
-        <div class="py-3 flex items-center justify-between">
+        <div class="sa-u-1b2d54a3f sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef">
           <div>
-            <p class="font-medium text-[#14213D]">{{ b.title }}</p>
-            <p class="text-xs text-stone-500">Order: {{ b.display_order }} &middot; Active: {{ b.is_active|yesno:"Yes,No" }}</p>
+            <p class="sa-u-2689f3958 sa-u-f63399dab">{{ b.title }}</p>
+            <p class="sa-u-359090c2d sa-u-e71756fa5">Order: {{ b.display_order }} &middot; Active: {{ b.is_active|yesno:"Yes,No" }}</p>
           </div>
-          <a href="{% url 'dashboard:banner_edit' b.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
+          <a href="{% url 'dashboard:banner_edit' b.id %}" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Edit</a>
         </div>
       {% empty %}
-        <p class="text-stone-500 text-sm">No hero banners configured.</p>
+        <p class="sa-u-e71756fa5 sa-u-fc7473ca0">No hero banners configured.</p>
       {% endfor %}
     </div>
   </div>
 
-  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="font-semibold text-[#14213D]">Homepage Sections</h2>
-      <a href="{% url 'dashboard:section_create' %}" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-xs font-semibold">+ New Section</a>
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1">
+    <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-da019856f">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab">Homepage Sections</h2>
+      <a href="{% url 'dashboard:section_create' %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-838b2078f sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">+ New Section</a>
     </div>
-    <div class="divide-y divide-[#E7DFD3] text-sm">
+    <div class="sa-u-fa6acbf81 sa-u-cbc92ae68 sa-u-fc7473ca0">
       {% for s in sections %}
-        <div class="py-3 flex items-center justify-between">
+        <div class="sa-u-1b2d54a3f sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef">
           <div>
-            <p class="font-medium text-[#14213D]">{{ s.title }} <span class="text-xs text-stone-500">({{ s.get_section_type_display }})</span></p>
-            <p class="text-xs text-stone-500">Order: {{ s.display_order }} &middot; Active: {{ s.is_active|yesno:"Yes,No" }}</p>
+            <p class="sa-u-2689f3958 sa-u-f63399dab">{{ s.title }} <span class="sa-u-359090c2d sa-u-e71756fa5">({{ s.get_section_type_display }})</span></p>
+            <p class="sa-u-359090c2d sa-u-e71756fa5">Order: {{ s.display_order }} &middot; Active: {{ s.is_active|yesno:"Yes,No" }}</p>
           </div>
-          <a href="{% url 'dashboard:section_edit' s.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
+          <a href="{% url 'dashboard:section_edit' s.id %}" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Edit</a>
         </div>
       {% empty %}
-        <p class="text-stone-500 text-sm">No homepage sections configured.</p>
+        <p class="sa-u-e71756fa5 sa-u-fc7473ca0">No homepage sections configured.</p>
       {% endfor %}
     </div>
   </div>
-  <section class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+  <section class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1">
     <h2>Instagram tiles <a href="{% url 'dashboard:instagram_tile_create' %}">+ Add tile</a></h2>
     {% for tile in instagram_tiles %}<p>{{ tile.alt_text|default:"Image tile" }} · {{ tile.is_active|yesno:"Active,Inactive" }} <a href="{% url 'dashboard:instagram_tile_edit' tile.id %}">Edit</a></p>{% empty %}<p>Upload up to five square Instagram images.</p>{% endfor %}
   </section>

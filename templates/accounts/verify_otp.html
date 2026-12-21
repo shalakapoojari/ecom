@@ -1,33 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Verify Login OTP | Shivani Arts{% endblock %}
 {% block content %}
-<div class="max-w-md mx-auto px-4 py-16">
-  <div class="bg-white border border-[#E7DFD3] rounded-2xl p-8 shadow-sm">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#C5A059] font-semibold text-center">Two-Step Verification</p>
-    <h1 class="font-editorial text-3xl text-[#14213D] text-center mt-1">Enter Verification Code</h1>
-    <p class="text-sm text-stone-600 text-center mt-2">
-      We sent a 6-digit OTP to <strong class="text-[#14213D]">{{ masked_email }}</strong>. It expires in 10 minutes.
+<div class="sa-u-9794ab450 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-02cafd385">
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-68f2db624 sa-u-845f53365 sa-u-438b2237b">
+    <p class="sa-u-359090c2d sa-u-117ec720e sa-u-854c830ad sa-u-3bf3a3cae sa-u-e83a7042b sa-u-ca6bf6303">Two-Step Verification</p>
+    <h1 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-f63399dab sa-u-ca6bf6303 sa-u-b6b02c0eb">Enter Verification Code</h1>
+    <p class="sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-ca6bf6303 sa-u-50d0d216a">
+      We sent a 6-digit OTP to <strong class="sa-u-f63399dab">{{ masked_email }}</strong>. It expires in 10 minutes.
     </p>
 
-    <form method="post" class="mt-6 space-y-4">
+    <form method="post" class="sa-u-31f255331 sa-u-3e7ce58d6">
       {% csrf_token %}
       {% for field in form %}
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">{{ field.label }}</label>
+          <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-09b468cdb sa-u-65281709d">{{ field.label }}</label>
           {{ field }}
-          {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+          {% if field.errors %}<p class="sa-u-359090c2d sa-u-421d45812 sa-u-b6b02c0eb">{{ field.errors.0 }}</p>{% endif %}
         </div>
       {% endfor %}
-      <button type="submit" class="w-full py-3 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-semibold text-sm hover:bg-[#541524] transition-colors">
+      <button type="submit" class="sa-u-6da6a3c3f sa-u-1b2d54a3f sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-e83a7042b sa-u-fc7473ca0 sa-u-75634c1f0 sa-u-ceb69a6b0">
         Verify &amp; Stay Signed In
       </button>
     </form>
 
-    <div class="mt-5 pt-4 border-t border-[#E7DFD3] flex items-center justify-between text-xs">
-      <a href="{% url 'accounts:login' %}" class="text-stone-500 hover:text-[#14213D]">&larr; Use another account</a>
+    <div class="sa-u-fb77735ed sa-u-173fa8f06 sa-u-b950dda29 sa-u-44285efe1 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-359090c2d">
+      <a href="{% url 'accounts:login' %}" class="sa-u-e71756fa5 sa-u-34be068c5">&larr; Use another account</a>
       <form method="post" action="{% url 'accounts:resend_otp' %}">
         {% csrf_token %}
-        <button type="submit" class="text-[#6B1D2F] font-semibold hover:underline">Resend Code</button>
+        <button type="submit" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Resend Code</button>
       </form>
     </div>
   </div>

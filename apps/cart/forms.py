@@ -3,10 +3,7 @@
 from django import forms
 from django.core.validators import RegexValidator
 
-INPUT_CLS = (
-    "w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 "
-    "focus:border-[#6B1D2F] focus:outline-none focus:ring-1 focus:ring-[#6B1D2F]"
-)
+INPUT_CLS = "form-control"
 
 INDIAN_STATES = [
     ("Andhra Pradesh", "Andhra Pradesh"), ("Arunachal Pradesh", "Arunachal Pradesh"),

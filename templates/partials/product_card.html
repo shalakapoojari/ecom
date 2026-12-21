@@ -1,20 +1,20 @@
 {% load core_tags %}
-<a href="{{ product.get_absolute_url }}" class="group block bg-white rounded-lg border border-[#E7DFD3] overflow-hidden hover:shadow-md transition-shadow">
-  <div class="aspect-[4/5] bg-[#F5EFE6] overflow-hidden relative">
+<a href="{{ product.get_absolute_url }}" class="sa-u-64292b1c2 sa-u-0214b4b35 sa-u-5e10cdb8f sa-u-5f22e64f2 sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-2cd02d11d sa-u-9e85ac05c sa-u-b8627687a">
+  <div class="sa-u-a1e9513e0 sa-u-ec769acc9 sa-u-2cd02d11d sa-u-d89972fe1">
     {% if product.primary_image %}
-      <img src="{{ product.primary_image.image.url }}"{% if product.primary_image.srcset %} srcset="{{ product.primary_image.srcset }}" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"{% endif %} width="{{ product.primary_image.width|default:800 }}" height="{{ product.primary_image.height|default:1000 }}" loading="lazy" decoding="async" alt="{{ product.primary_image.alt_text|default:product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+      <img src="{{ product.primary_image.image.url }}"{% if product.primary_image.srcset %} srcset="{{ product.primary_image.srcset }}" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"{% endif %} width="{{ product.primary_image.width|default:800 }}" height="{{ product.primary_image.height|default:1000 }}" loading="lazy" decoding="async" alt="{{ product.primary_image.alt_text|default:product.name }}" class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-7d85d0c21 sa-u-1a9195e1d sa-u-eadef2382 sa-u-844322115">
     {% else %}
-      <div class="w-full h-full flex items-center justify-center text-stone-400 text-xs uppercase tracking-widest">Shivani Arts</div>
+      <div class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-60fbb7713 sa-u-3960ffc24 sa-u-86843cf1e sa-u-87e3c0066 sa-u-359090c2d sa-u-117ec720e sa-u-08cc9b1d4">Shivani Arts</div>
     {% endif %}
     {% if not product.in_stock %}
-      <span class="absolute top-3 left-3 bg-[#14213D]/90 text-[#FAF7F2] text-[10px] uppercase tracking-wider px-2.5 py-1 rounded">Sold Out</span>
+      <span class="sa-u-da4dbfbc4 sa-u-8782d84cc sa-u-22e59b722 sa-u-9a7cce6ea sa-u-d92e1c8b0 sa-u-1dc571a36 sa-u-117ec720e sa-u-09ace3a4d sa-u-0b91436de sa-u-660d2effb sa-u-07389a777">Sold Out</span>
     {% elif product.is_new_arrival %}
-      <span class="absolute top-3 left-3 bg-[#6B1D2F] text-[#FAF7F2] text-[10px] uppercase tracking-wider px-2.5 py-1 rounded">New</span>
+      <span class="sa-u-da4dbfbc4 sa-u-8782d84cc sa-u-22e59b722 sa-u-732126712 sa-u-d92e1c8b0 sa-u-1dc571a36 sa-u-117ec720e sa-u-09ace3a4d sa-u-0b91436de sa-u-660d2effb sa-u-07389a777">New</span>
     {% endif %}
   </div>
-  <div class="p-4">
-    <p class="text-[11px] uppercase tracking-widest text-[#C5A059] font-semibold">{{ product.category.name }}</p>
-    <h3 class="font-editorial text-xl text-[#14213D] mt-0.5 truncate group-hover:text-[#6B1D2F] transition-colors">{{ product.name }}</h3>
-    <p class="mt-1.5 text-sm font-semibold text-[#1F2421]">{{ product.display_price|inr }}</p>
+  <div class="sa-u-8e63407b5">
+    <p class="sa-u-d058ca6de sa-u-117ec720e sa-u-08cc9b1d4 sa-u-3bf3a3cae sa-u-e83a7042b">{{ product.category.name }}</p>
+    <h3 class="sa-u-bfa631fa6 sa-u-d5c9b0001 sa-u-f63399dab sa-u-15e1b1f44 sa-u-f283ea9be sa-u-168f39d3a sa-u-ceb69a6b0">{{ product.name }}</h3>
+    <p class="sa-u-aac62f0e8 sa-u-fc7473ca0 sa-u-e83a7042b sa-u-d0d28ccc4">{{ product.display_price|inr }}</p>
   </div>
 </a>

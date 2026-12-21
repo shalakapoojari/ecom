@@ -2,59 +2,59 @@
 {% load core_tags %}
 {% block title %}Shopping Bag | Shivani Arts{% endblock %}
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-  <h1 class="font-editorial text-4xl text-[#14213D] mb-8">Your Shopping Bag</h1>
+<div class="sa-u-5f6f30318 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-61357c0c2">
+  <h1 class="sa-u-bfa631fa6 sa-u-a95699d97 sa-u-f63399dab sa-u-a8b152c0b">Your Shopping Bag</h1>
 
   {% if items %}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <div class="lg:col-span-2 space-y-4">
+    <div class="sa-u-f3c543ad5 sa-u-d7c833981 sa-u-19d9b25e8 sa-u-1500488ab">
+      <div class="sa-u-422d10025 sa-u-3e7ce58d6">
         {% for item in items %}
-          <div class="bg-white border border-[#E7DFD3] rounded-xl p-4 sm:p-5 flex gap-4 items-center">
-            <div class="w-20 h-24 rounded-md bg-[#F5EFE6] overflow-hidden shrink-0">
+          <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-8e63407b5 sa-u-f704b2748 sa-u-60fbb7713 sa-u-0c3bc9856 sa-u-3960ffc24">
+            <div class="sa-u-ed831a4df sa-u-9678c61ea sa-u-421ac2be5 sa-u-ec769acc9 sa-u-2cd02d11d sa-u-012fbd121">
               {% if item.variant.product.primary_image %}
-                <img src="{{ item.variant.product.primary_image.image.url }}"{% if item.variant.product.primary_image.srcset %} srcset="{{ item.variant.product.primary_image.srcset }}" sizes="96px"{% endif %} width="{{ item.variant.product.primary_image.width|default:400 }}" height="{{ item.variant.product.primary_image.height|default:500 }}" loading="lazy" decoding="async" alt="{{ item.variant.product.primary_image.alt_text|default:item.variant.product.name }}" class="w-full h-full object-cover">
+                <img src="{{ item.variant.product.primary_image.image.url }}"{% if item.variant.product.primary_image.srcset %} srcset="{{ item.variant.product.primary_image.srcset }}" sizes="96px"{% endif %} width="{{ item.variant.product.primary_image.width|default:400 }}" height="{{ item.variant.product.primary_image.height|default:500 }}" loading="lazy" decoding="async" alt="{{ item.variant.product.primary_image.alt_text|default:item.variant.product.name }}" class="sa-u-6da6a3c3f sa-u-668b21aa5 sa-u-7d85d0c21">
               {% endif %}
             </div>
-            <div class="flex-1 min-w-0">
-              <a href="{{ item.variant.product.get_absolute_url }}" class="font-editorial text-xl text-[#14213D] hover:text-[#6B1D2F] block truncate">{{ item.variant.product.name }}</a>
-              <p class="text-xs text-stone-500">{{ item.variant.name }} &middot; SKU: {{ item.variant.sku }}</p>
-              <p class="text-sm font-semibold text-[#6B1D2F] mt-1">{{ item.variant.price|inr }}</p>
+            <div class="sa-u-36e579c0b sa-u-7e0b7cdf1">
+              <a href="{{ item.variant.product.get_absolute_url }}" class="sa-u-bfa631fa6 sa-u-d5c9b0001 sa-u-f63399dab sa-u-b954069fd sa-u-0214b4b35 sa-u-f283ea9be">{{ item.variant.product.name }}</a>
+              <p class="sa-u-359090c2d sa-u-e71756fa5">{{ item.variant.name }} &middot; SKU: {{ item.variant.sku }}</p>
+              <p class="sa-u-fc7473ca0 sa-u-e83a7042b sa-u-42d34b224 sa-u-b6b02c0eb">{{ item.variant.price|inr }}</p>
             </div>
-            <div class="flex items-center gap-2">
-              <form method="post" action="{% url 'cart:update' item.id %}" class="flex items-center gap-1.5">
+            <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-77a2a20e9">
+              <form method="post" action="{% url 'cart:update' item.id %}" class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-58284b4ea">
                 {% csrf_token %}
-                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.variant.stock_quantity }}" class="w-16 rounded border border-stone-300 px-2 py-1 text-sm text-center">
-                <button type="submit" class="px-2.5 py-1 rounded border border-stone-300 text-xs hover:border-[#14213D]">Update</button>
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.variant.stock_quantity }}" class="sa-u-baceed346 sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-d5eab218a sa-u-660d2effb sa-u-fc7473ca0 sa-u-ca6bf6303">
+                <button type="submit" class="sa-u-0b91436de sa-u-660d2effb sa-u-07389a777 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-359090c2d sa-u-3bdd1ee44">Update</button>
               </form>
               <form method="post" action="{% url 'cart:remove' item.id %}">
                 {% csrf_token %}
-                <button type="submit" class="text-xs text-red-700 hover:underline px-2">Remove</button>
+                <button type="submit" class="sa-u-359090c2d sa-u-f3376ad26 sa-u-f673f4a7d sa-u-d5eab218a">Remove</button>
               </form>
             </div>
           </div>
         {% endfor %}
       </div>
 
-      <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 h-fit space-y-4">
-        <h2 class="font-editorial text-2xl text-[#14213D]">Order Summary</h2>
-        <div class="space-y-2 text-sm border-b border-[#E7DFD3] pb-4">
-          <div class="flex justify-between"><span>Subtotal</span><span>{{ cart.subtotal|inr }}</span></div>
-          <div class="flex justify-between"><span>Shipping</span><span>{% if cart.shipping_cost == 0 %}Complimentary{% else %}{{ cart.shipping_cost|inr }}{% endif %}</span></div>
+      <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-e4809b51a sa-u-3e7ce58d6">
+        <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab">Order Summary</h2>
+        <div class="sa-u-6f7e013d6 sa-u-fc7473ca0 sa-u-65fdbade2 sa-u-44285efe1 sa-u-9fcd8a138">
+          <div class="sa-u-60fbb7713 sa-u-8ef2268ef"><span>Subtotal</span><span>{{ cart.subtotal|inr }}</span></div>
+          <div class="sa-u-60fbb7713 sa-u-8ef2268ef"><span>Shipping</span><span>{% if cart.shipping_cost == 0 %}Complimentary{% else %}{{ cart.shipping_cost|inr }}{% endif %}</span></div>
         </div>
-        <div class="flex justify-between font-semibold text-base text-[#14213D]">
+        <div class="sa-u-60fbb7713 sa-u-8ef2268ef sa-u-e83a7042b sa-u-4ee734926 sa-u-f63399dab">
           <span>Total</span>
           <span>{{ cart.total|inr }}</span>
         </div>
-        <a href="{% url 'cart:checkout' %}" class="block w-full text-center py-3 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-semibold text-sm hover:bg-[#541524] transition-colors">
+        <a href="{% url 'cart:checkout' %}" class="sa-u-0214b4b35 sa-u-6da6a3c3f sa-u-ca6bf6303 sa-u-1b2d54a3f sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-e83a7042b sa-u-fc7473ca0 sa-u-75634c1f0 sa-u-ceb69a6b0">
           Proceed to Checkout
         </a>
-        <p class="text-[11px] text-stone-500 text-center">Secure prepaid checkout via Razorpay (UPI, Cards, Netbanking).</p>
+        <p class="sa-u-d058ca6de sa-u-e71756fa5 sa-u-ca6bf6303">Secure prepaid checkout via Razorpay (UPI, Cards, Netbanking).</p>
       </div>
     </div>
   {% else %}
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-12 text-center">
-      <p class="font-editorial text-2xl text-[#14213D]">Your bag is currently empty.</p>
-      <a href="{% url 'storefront:shop' %}" class="inline-block mt-4 px-6 py-3 rounded-md bg-[#6B1D2F] text-[#FAF7F2] text-sm font-semibold">Explore Collection</a>
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-16a5872ee sa-u-ca6bf6303">
+      <p class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab">Your bag is currently empty.</p>
+      <a href="{% url 'storefront:shop' %}" class="sa-u-bb0c4bfc5 sa-u-0ab866722 sa-u-f92d02360 sa-u-1b2d54a3f sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-fc7473ca0 sa-u-e83a7042b">Explore Collection</a>
     </div>
   {% endif %}
 </div>

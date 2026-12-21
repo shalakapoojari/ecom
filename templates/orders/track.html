@@ -2,32 +2,32 @@
 {% load core_tags %}
 {% block title %}Track Order | Shivani Arts{% endblock %}
 {% block content %}
-<div class="max-w-xl mx-auto px-4 py-14">
-  <div class="bg-white border border-[#E7DFD3] rounded-2xl p-8">
-    <h1 class="font-editorial text-4xl text-[#14213D] text-center">Track Your Order</h1>
-    <p class="text-sm text-stone-600 text-center mt-1">Enter your order number and checkout email.</p>
-    <form method="post" class="mt-6 space-y-4">
+<div class="sa-u-9ef2b581b sa-u-0e12dc7de sa-u-f0faeb26d sa-u-f2fa03b29">
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-68f2db624 sa-u-845f53365">
+    <h1 class="sa-u-bfa631fa6 sa-u-a95699d97 sa-u-f63399dab sa-u-ca6bf6303">Track Your Order</h1>
+    <p class="sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-ca6bf6303 sa-u-b6b02c0eb">Enter your order number and checkout email.</p>
+    <form method="post" class="sa-u-31f255331 sa-u-3e7ce58d6">
       {% csrf_token %}
       <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">Order Number</label>
-        <input type="text" name="order_number" required placeholder="SA-20261216-XXXXXX" class="w-full rounded-md border border-stone-300 px-3.5 py-2.5 text-sm">
+        <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-09b468cdb sa-u-65281709d">Order Number</label>
+        <input type="text" name="order_number" required placeholder="SA-20261216-XXXXXX" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-e0d9cc7f0 sa-u-e7ee55ac7 sa-u-fc7473ca0">
       </div>
       <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">Email Address</label>
-        <input type="email" name="email" required placeholder="you@example.com" class="w-full rounded-md border border-stone-300 px-3.5 py-2.5 text-sm">
+        <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-09b468cdb sa-u-65281709d">Email Address</label>
+        <input type="email" name="email" required placeholder="you@example.com" class="sa-u-6da6a3c3f sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-e0d9cc7f0 sa-u-e7ee55ac7 sa-u-fc7473ca0">
       </div>
-      <button type="submit" class="w-full py-3 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-semibold text-sm hover:bg-[#541524]">Find Order</button>
+      <button type="submit" class="sa-u-6da6a3c3f sa-u-1b2d54a3f sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-e83a7042b sa-u-fc7473ca0 sa-u-75634c1f0">Find Order</button>
     </form>
   </div>
 
   {% if order %}
-    <div class="mt-8 bg-white border border-[#E7DFD3] rounded-2xl p-6 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-editorial text-2xl text-[#14213D]">{{ order.order_number }}</h2>
-        <span class="px-3 py-1 rounded-full text-xs bg-[#F5EFE6] text-[#14213D]">{{ order.get_status_display }}</span>
+    <div class="sa-u-4e5d2af5f sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-68f2db624 sa-u-0478c89a1 sa-u-6ed543e2f">
+      <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef">
+        <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab">{{ order.order_number }}</h2>
+        <span class="sa-u-0e17f2bd9 sa-u-660d2effb sa-u-ac204c108 sa-u-359090c2d sa-u-ec769acc9 sa-u-f63399dab">{{ order.get_status_display }}</span>
       </div>
-      <p class="text-sm text-stone-600">Total: {{ order.total_amount|inr }} &middot; Payment: {{ order.get_payment_status_display }}</p>
-      <a href="{% url 'orders:confirmation' order.order_number %}" class="inline-block text-sm font-semibold text-[#6B1D2F] hover:underline">View Full Order &amp; Tracking &rarr;</a>
+      <p class="sa-u-fc7473ca0 sa-u-5b37f4a08">Total: {{ order.total_amount|inr }} &middot; Payment: {{ order.get_payment_status_display }}</p>
+      <a href="{% url 'orders:confirmation' order.order_number %}" class="sa-u-bb0c4bfc5 sa-u-fc7473ca0 sa-u-e83a7042b sa-u-42d34b224 sa-u-f673f4a7d">View Full Order &amp; Tracking &rarr;</a>
     </div>
   {% endif %}
 </div>

@@ -2,50 +2,50 @@
 {% load core_tags %}
 {% block title %}My Account | Shivani Arts{% endblock %}
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-  <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E7DFD3]">
+<div class="sa-u-5f6f30318 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-61357c0c2">
+  <div class="sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-0c3bc9856 sa-u-fe985ca21 sa-u-65fdbade2 sa-u-44285efe1">
     <div>
-      <h1 class="font-editorial text-4xl text-[#14213D]">Welcome, {{ user.first_name|default:user.username }}</h1>
-      <p class="text-sm text-stone-600">{{ user.email }}</p>
+      <h1 class="sa-u-bfa631fa6 sa-u-a95699d97 sa-u-f63399dab">Welcome, {{ user.first_name|default:user.username }}</h1>
+      <p class="sa-u-fc7473ca0 sa-u-5b37f4a08">{{ user.email }}</p>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-1004c0c39">
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="toggle_email_opt_in" value="1">
-        <button type="submit" class="px-4 py-2 rounded-md border border-[#C5A059] text-xs font-semibold text-[#14213D] hover:bg-[#F5EFE6]">
+        <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-284341e08 sa-u-359090c2d sa-u-e83a7042b sa-u-f63399dab sa-u-461481357">
           {% if user.email_opt_in %}Email Alerts: On{% else %}Email Alerts: Off{% endif %}
         </button>
       </form>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
-        <button type="submit" class="px-4 py-2 rounded-md border border-stone-300 text-sm hover:border-[#6B1D2F] hover:text-[#6B1D2F]">Sign Out</button>
+        <button type="submit" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-ca6bcd4b6 sa-u-0fe87cd67 sa-u-fc7473ca0 sa-u-33a44af07 sa-u-b954069fd">Sign Out</button>
       </form>
     </div>
   </div>
 
-  <h2 class="font-editorial text-2xl text-[#14213D] mt-8 mb-4">Order History</h2>
+  <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab sa-u-4e5d2af5f sa-u-da019856f">Order History</h2>
   {% if orders %}
-    <div class="space-y-4">
+    <div class="sa-u-3e7ce58d6">
       {% for order in orders %}
-        <div class="bg-white border border-[#E7DFD3] rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-5f22e64f2 sa-u-c07e54fd1 sa-u-60fbb7713 sa-u-1eb5c6df3 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-0c3bc9856">
           <div>
-            <p class="font-semibold text-[#14213D]">{{ order.order_number }}</p>
-            <p class="text-xs text-stone-500">{{ order.created_at|date:"d M Y, h:i A" }} &middot; {{ order.items.count }} item(s)</p>
+            <p class="sa-u-e83a7042b sa-u-f63399dab">{{ order.order_number }}</p>
+            <p class="sa-u-359090c2d sa-u-e71756fa5">{{ order.created_at|date:"d M Y, h:i A" }} &middot; {{ order.items.count }} item(s)</p>
           </div>
-          <div class="flex items-center gap-4">
-            <span class="text-sm font-semibold">{{ order.total_amount|inr }}</span>
-            <span class="px-2.5 py-1 rounded-full text-xs bg-[#F5EFE6] text-[#14213D]">{{ order.get_status_display }}</span>
+          <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-0c3bc9856">
+            <span class="sa-u-fc7473ca0 sa-u-e83a7042b">{{ order.total_amount|inr }}</span>
+            <span class="sa-u-0b91436de sa-u-660d2effb sa-u-ac204c108 sa-u-359090c2d sa-u-ec769acc9 sa-u-f63399dab">{{ order.get_status_display }}</span>
             {% if order.can_retry_payment %}
-              <a href="{% url 'orders:pay' order.order_number %}" class="text-xs font-semibold text-[#6B1D2F] hover:underline">Pay Now</a>
+              <a href="{% url 'orders:pay' order.order_number %}" class="sa-u-359090c2d sa-u-e83a7042b sa-u-42d34b224 sa-u-f673f4a7d">Pay Now</a>
             {% else %}
-              <a href="{% url 'orders:confirmation' order.order_number %}" class="text-xs font-semibold text-[#6B1D2F] hover:underline">View</a>
+              <a href="{% url 'orders:confirmation' order.order_number %}" class="sa-u-359090c2d sa-u-e83a7042b sa-u-42d34b224 sa-u-f673f4a7d">View</a>
             {% endif %}
           </div>
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <p class="text-sm text-stone-600">You have not placed any orders yet.</p>
+    <p class="sa-u-fc7473ca0 sa-u-5b37f4a08">You have not placed any orders yet.</p>
   {% endif %}
 </div>
 {% endblock %}

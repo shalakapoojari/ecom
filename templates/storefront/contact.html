@@ -1,35 +1,35 @@
 {% extends "base.html" %}
 {% block title %}Contact Us | Shivani Arts{% endblock %}
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 gap-10">
-  <div class="space-y-6">
-    <span class="text-xs uppercase tracking-[0.25em] text-[#C5A059] font-semibold">Get in Touch</span>
-    <h1 class="font-editorial text-5xl text-[#14213D]">Contact Shivani Arts</h1>
-    <p class="text-stone-600 leading-relaxed">Have a question about sizing, custom orders, or an existing shipment? Reach out to our studio team.</p>
-    <div class="bg-white border border-[#E7DFD3] rounded-xl p-6 space-y-3 text-sm">
-      <p><strong class="text-[#14213D]">Email:</strong> {{ site_settings.support_email }}</p>
-      <p><strong class="text-[#14213D]">Phone:</strong> {{ site_settings.support_phone }}</p>
-      <p><strong class="text-[#14213D]">Studio:</strong> {{ site_settings.address }}</p>
+<div class="sa-u-5f6f30318 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-7a9aabfcd sa-u-f2fa03b29 sa-u-f3c543ad5 sa-u-d7c833981 sa-u-e4d6f343b sa-u-bd6f1fbef">
+  <div class="sa-u-b3542e058">
+    <span class="sa-u-359090c2d sa-u-117ec720e sa-u-854c830ad sa-u-3bf3a3cae sa-u-e83a7042b">Get in Touch</span>
+    <h1 class="sa-u-bfa631fa6 sa-u-5384f086a sa-u-f63399dab">Contact Shivani Arts</h1>
+    <p class="sa-u-5b37f4a08 sa-u-6b189c6ed">Have a question about sizing, custom orders, or an existing shipment? Reach out to our studio team.</p>
+    <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1 sa-u-6ed543e2f sa-u-fc7473ca0">
+      <p><strong class="sa-u-f63399dab">Email:</strong> {{ site_settings.support_email }}</p>
+      <p><strong class="sa-u-f63399dab">Phone:</strong> {{ site_settings.support_phone }}</p>
+      <p><strong class="sa-u-f63399dab">Studio:</strong> {{ site_settings.address }}</p>
       {% if whatsapp_url %}
-        <div class="pt-2">
-          <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-medium hover:bg-[#541524]">Message on WhatsApp &rarr;</a>
+        <div class="sa-u-f46b61a9b">
+          <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="sa-u-52083e7da sa-u-3960ffc24 sa-u-77a2a20e9 sa-u-d139dd09e sa-u-e7ee55ac7 sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-2689f3958 sa-u-75634c1f0">Message on WhatsApp &rarr;</a>
         </div>
       {% endif %}
     </div>
   </div>
 
-  <div class="bg-white border border-[#E7DFD3] rounded-xl p-8">
-    <h2 class="font-editorial text-2xl text-[#14213D] mb-4">Send a Message</h2>
-    <form method="post" class="space-y-4">
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-845f53365">
+    <h2 class="sa-u-bfa631fa6 sa-u-3febee094 sa-u-f63399dab sa-u-da019856f">Send a Message</h2>
+    <form method="post" class="sa-u-3e7ce58d6">
       {% csrf_token %}
       {% for field in form %}
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">{{ field.label }}</label>
+          <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-09b468cdb sa-u-65281709d">{{ field.label }}</label>
           {{ field }}
-          {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+          {% if field.errors %}<p class="sa-u-359090c2d sa-u-421d45812 sa-u-b6b02c0eb">{{ field.errors.0 }}</p>{% endif %}
         </div>
       {% endfor %}
-      <button type="submit" class="w-full py-3 rounded-md bg-[#14213D] text-[#FAF7F2] font-semibold text-sm hover:bg-[#6B1D2F] transition-colors">Submit Inquiry</button>
+      <button type="submit" class="sa-u-6da6a3c3f sa-u-1b2d54a3f sa-u-421ac2be5 sa-u-838b2078f sa-u-d92e1c8b0 sa-u-e83a7042b sa-u-fc7473ca0 sa-u-efba027a3 sa-u-ceb69a6b0">Submit Inquiry</button>
     </form>
   </div>
 </div>

@@ -26,11 +26,11 @@ class ContactForm(forms.ModelForm):
         model = ContactInquiry
         fields = ["name", "email", "phone", "subject", "message"]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "w-full rounded-md border border-stone-300 px-3.5 py-2.5 text-sm focus:border-[#6B1D2F] focus:outline-none"}),
-            "email": forms.EmailInput(attrs={"class": "w-full rounded-md border border-stone-300 px-3.5 py-2.5 text-sm focus:border-[#6B1D2F] focus:outline-none"}),
-            "phone": forms.TextInput(attrs={"class": "w-full rounded-md border border-stone-300 px-3.5 py-2.5 text-sm focus:border-[#6B1D2F] focus:outline-none"}),
-            "subject": forms.TextInput(attrs={"class": "w-full rounded-md border border-stone-300 px-3.5 py-2.5 text-sm focus:border-[#6B1D2F] focus:outline-none"}),
-            "message": forms.Textarea(attrs={"rows": 4, "class": "w-full rounded-md border border-stone-300 px-3.5 py-2.5 text-sm focus:border-[#6B1D2F] focus:outline-none"}),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "phone": forms.TextInput(attrs={"class": "form-control"}),
+            "subject": forms.TextInput(attrs={"class": "form-control"}),
+            "message": forms.Textarea(attrs={"rows": 4, "class": "form-control"}),
         }
 
 

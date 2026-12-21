@@ -1,28 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Sign In | Shivani Arts{% endblock %}
 {% block content %}
-<div class="max-w-md mx-auto px-4 py-16">
-  <div class="bg-white border border-[#E7DFD3] rounded-xl p-8 shadow-sm">
-    <h1 class="font-editorial text-3xl text-[#14213D] text-center">Sign In</h1>
-    <p class="text-sm text-stone-600 text-center mt-1">Access your orders or owner dashboard</p>
-    <form method="post" class="mt-6 space-y-4">
+<div class="sa-u-9794ab450 sa-u-0e12dc7de sa-u-f0faeb26d sa-u-02cafd385">
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-845f53365 sa-u-438b2237b">
+    <h1 class="sa-u-bfa631fa6 sa-u-751fb0d10 sa-u-f63399dab sa-u-ca6bf6303">Sign In</h1>
+    <p class="sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-ca6bf6303 sa-u-b6b02c0eb">Access your orders or owner dashboard</p>
+    <form method="post" class="sa-u-31f255331 sa-u-3e7ce58d6">
       {% csrf_token %}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       {% if form.non_field_errors %}
-        <div class="p-3 rounded bg-red-50 text-red-800 text-sm">{{ form.non_field_errors }}</div>
+        <div class="sa-u-eb6e8b881 sa-u-07389a777 sa-u-34df53af6 sa-u-93d2c08ca sa-u-fc7473ca0">{{ form.non_field_errors }}</div>
       {% endif %}
       {% for field in form %}
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">{{ field.label }}</label>
+          <label class="sa-u-0214b4b35 sa-u-359090c2d sa-u-e83a7042b sa-u-117ec720e sa-u-09ace3a4d sa-u-09b468cdb sa-u-65281709d">{{ field.label }}</label>
           {{ field }}
-          {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
+          {% if field.errors %}<p class="sa-u-359090c2d sa-u-421d45812 sa-u-b6b02c0eb">{{ field.errors.0 }}</p>{% endif %}
         </div>
       {% endfor %}
-      <button type="submit" class="w-full py-2.5 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-medium hover:bg-[#541524] transition-colors">Sign In</button>
+      <button type="submit" class="sa-u-6da6a3c3f sa-u-e7ee55ac7 sa-u-421ac2be5 sa-u-732126712 sa-u-d92e1c8b0 sa-u-2689f3958 sa-u-75634c1f0 sa-u-ceb69a6b0">Sign In</button>
       <p><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
     </form>
-    <p class="text-center text-sm text-stone-600 mt-5">
-      New to Shivani Arts? <a href="{% url 'accounts:register' %}" class="text-[#6B1D2F] font-semibold hover:underline">Create an account</a>
+    <p class="sa-u-ca6bf6303 sa-u-fc7473ca0 sa-u-5b37f4a08 sa-u-fb77735ed">
+      New to Shivani Arts? <a href="{% url 'accounts:register' %}" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Create an account</a>
     </p>
   </div>
 </div>

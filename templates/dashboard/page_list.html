@@ -1,36 +1,36 @@
 {% extends "dashboard/base_dashboard.html" %}
 {% block page_heading %}Content Pages &amp; Customer Inquiries{% endblock %}
 {% block content %}
-<div class="space-y-8">
+<div class="sa-u-793f9e26e">
   <div role="alert" class="policy-review-banner"><strong>REVIEW BEFORE LAUNCH:</strong> policy pages require owner and professional review before they are published.</div>
-  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="font-semibold text-[#14213D]">Pages (About Us, Policies)</h2>
-      <a href="{% url 'dashboard:page_create' %}" class="px-4 py-2 rounded-md bg-[#6B1D2F] text-white text-xs font-semibold">+ New Page</a>
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1">
+    <div class="sa-u-60fbb7713 sa-u-3960ffc24 sa-u-8ef2268ef sa-u-da019856f">
+      <h2 class="sa-u-e83a7042b sa-u-f63399dab">Pages (About Us, Policies)</h2>
+      <a href="{% url 'dashboard:page_create' %}" class="sa-u-f0faeb26d sa-u-03b4dd7f1 sa-u-421ac2be5 sa-u-732126712 sa-u-72a4c7cde sa-u-359090c2d sa-u-e83a7042b">+ New Page</a>
     </div>
-    <div class="divide-y divide-[#E7DFD3] text-sm">
+    <div class="sa-u-fa6acbf81 sa-u-cbc92ae68 sa-u-fc7473ca0">
       {% for p in pages %}
-        <div class="py-2.5 flex justify-between">
-          <span><strong>{{ p.title }}</strong> <span class="text-xs text-stone-500">(/{{ p.slug }}/)</span></span>
-          <a href="{% url 'dashboard:page_edit' p.id %}" class="text-[#6B1D2F] font-semibold hover:underline">Edit</a>
+        <div class="sa-u-e7ee55ac7 sa-u-60fbb7713 sa-u-8ef2268ef">
+          <span><strong>{{ p.title }}</strong> <span class="sa-u-359090c2d sa-u-e71756fa5">(/{{ p.slug }}/)</span></span>
+          <a href="{% url 'dashboard:page_edit' p.id %}" class="sa-u-42d34b224 sa-u-e83a7042b sa-u-f673f4a7d">Edit</a>
         </div>
       {% empty %}
-        <p class="text-stone-500 text-sm">No content pages yet.</p>
+        <p class="sa-u-e71756fa5 sa-u-fc7473ca0">No content pages yet.</p>
       {% endfor %}
     </div>
   </div>
 
-  <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
-    <h2 class="font-semibold text-[#14213D] mb-4">Recent Contact Inquiries</h2>
-    <div class="divide-y divide-[#E7DFD3] text-sm">
+  <div class="sa-u-5e10cdb8f sa-u-ca6bcd4b6 sa-u-44285efe1 sa-u-a217b4eaa sa-u-0478c89a1">
+    <h2 class="sa-u-e83a7042b sa-u-f63399dab sa-u-da019856f">Recent Contact Inquiries</h2>
+    <div class="sa-u-fa6acbf81 sa-u-cbc92ae68 sa-u-fc7473ca0">
       {% for inq in inquiries %}
-        <div class="py-3">
-          <p class="font-medium text-[#14213D]">{{ inq.subject }} &mdash; {{ inq.name }} ({{ inq.email }})</p>
-          <p class="text-stone-600 text-xs mt-1">{{ inq.message }}</p>
+        <div class="sa-u-1b2d54a3f">
+          <p class="sa-u-2689f3958 sa-u-f63399dab">{{ inq.subject }} &mdash; {{ inq.name }} ({{ inq.email }})</p>
+          <p class="sa-u-5b37f4a08 sa-u-359090c2d sa-u-b6b02c0eb">{{ inq.message }}</p>
           {% if not inq.is_resolved %}<form method="post" action="{% url 'dashboard:inquiry_resolve' inq.id %}">{% csrf_token %}<button type="submit">Mark resolved</button></form>{% else %}<span>Resolved</span>{% endif %}
         </div>
       {% empty %}
-        <p class="text-stone-500 text-sm">No contact inquiries yet.</p>
+        <p class="sa-u-e71756fa5 sa-u-fc7473ca0">No contact inquiries yet.</p>
       {% endfor %}
     </div>
     {% if inquiries.has_other_pages %}<nav aria-label="Inquiry pages">{% if inquiries.has_previous %}<a href="?inquiry_page={{ inquiries.previous_page_number }}">Previous</a>{% endif %} Page {{ inquiries.number }} of {{ inquiries.paginator.num_pages }} {% if inquiries.has_next %}<a href="?inquiry_page={{ inquiries.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
