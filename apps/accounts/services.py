@@ -3,6 +3,7 @@
 import secrets
 from datetime import timedelta
 from django.contrib.auth.hashers import check_password, make_password
+from django.db import transaction
 from django.utils import timezone
 from apps.accounts.models import LoginOTP, User
 
@@ -29,21 +30,21 @@ def issue_login_otp(user: User) -> tuple[LoginOTP, str]:
 
 def verify_login_otp(otp_obj: LoginOTP, submitted_code: str) -> tuple[bool, str]:
     """Verify a submitted OTP against a LoginOTP record with attempt & expiry checks."""
-    if otp_obj.is_used:
-        return False, "This OTP has already been used. Please request a new one."
-    if otp_obj.is_expired:
-        return False, "This OTP has expired. Please request a new one."
-    if otp_obj.attempts >= otp_obj.max_attempts:
-        return False, "Too many incorrect attempts. Please request a new OTP."
-
-    otp_obj.attempts += 1
-    if check_password(submitted_code.strip(), otp_obj.code_hash):
-        otp_obj.is_used = True
-        otp_obj.save(update_fields=["attempts", "is_used", "updated_at"])
-        return True, "Verified."
-
-    otp_obj.save(update_fields=["attempts", "updated_at"])
-    remaining = otp_obj.max_attempts - otp_obj.attempts
-    if remaining <= 0:
-        return False, "Too many incorrect attempts. Please request a new OTP."
-    return False, f"Invalid OTP code. {remaining} attempt(s) remaining."
+    with transaction.atomic():
+        otp_obj = LoginOTP.objects.select_for_update().get(pk=otp_obj.pk)
+        if otp_obj.is_used:
+            return False, "This OTP has already been used. Please request a new one."
+        if otp_obj.is_expired:
+            return False, "This OTP has expired. Please request a new one."
+        if otp_obj.attempts >= otp_obj.max_attempts:
+            return False, "Too many incorrect attempts. Please request a new OTP."
+        otp_obj.attempts += 1
+        if check_password(submitted_code.strip(), otp_obj.code_hash):
+            otp_obj.is_used = True
+            otp_obj.save(update_fields=["attempts", "is_used", "updated_at"])
+            return True, "Verified."
+        otp_obj.save(update_fields=["attempts", "updated_at"])
+        remaining = otp_obj.max_attempts - otp_obj.attempts
+        if remaining <= 0:
+            return False, "Too many incorrect attempts. Please request a new OTP."
+        return False, f"Invalid OTP code. {remaining} attempt(s) remaining."

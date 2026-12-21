@@ -1,12 +1,16 @@
 """Owner dashboard views at /dashboard/."""
 
 from decimal import Decimal, InvalidOperation
+import csv
 import uuid
+import json
+import logging
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import HttpResponse
 from django.views.decorators.http import require_POST
 from apps.catalog.models import (
     AttributeDefinition,
@@ -26,9 +30,11 @@ from apps.core.validators import validate_and_sanitize_image
 from apps.dashboard.forms import (
     AttributeDefinitionForm,
     CategoryForm,
+    CouponForm,
     CollectionForm,
     ContentPageForm,
     HeroBannerForm,
+    InstagramTileForm,
     HomepageSectionForm,
     ProductForm,
     ProductVariantForm,
@@ -45,12 +51,15 @@ from apps.notifications.services import (
     send_order_notification,
 )
 from apps.orders.models import Order
+from apps.orders.models import Coupon
 from apps.orders.services import InvalidOrderTransitionError, cancel_order, transition_order_status
 from apps.payments.services import refund_payment
 from apps.shipping.models import Shipment
 from apps.shipping.services import add_shipment_event, create_or_update_shipment
-from apps.storefront.models import ContactInquiry, ContentPage, HeroBanner, HomepageSection
+from apps.storefront.models import ContactInquiry, ContentPage, HeroBanner, HomepageSection, InstagramTile
 from apps.storefront.models import SearchQuery
+
+logger = logging.getLogger(__name__)
 
 
 @dashboard_permission_required("core.access_dashboard")
@@ -223,6 +232,33 @@ def variant_add(request, pk: int):
     return redirect("dashboard:product_edit", pk=product.pk)
 
 
+@dashboard_permission_required("orders.view_coupon")
+def coupon_list(request):
+    coupons = Coupon.objects.annotate(usage_count=Count("redemptions")).order_by("code")
+    return render(request, "dashboard/coupon_list.html", {"coupons": coupons})
+
+
+@dashboard_permission_required("orders.add_coupon", "orders.change_coupon")
+def coupon_edit(request, pk: int | None = None):
+    coupon = get_object_or_404(Coupon, pk=pk) if pk else None
+    form = CouponForm(request.POST or None, instance=coupon)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Coupon saved.")
+        return redirect("dashboard:coupon_list")
+    return render(request, "dashboard/generic_form.html", {"form": form, "title": "Edit Coupon" if coupon else "Create Coupon", "back_url": "dashboard:coupon_list"})
+
+
+@dashboard_permission_required("orders.change_coupon")
+@require_POST
+def coupon_deactivate(request, pk: int):
+    coupon = get_object_or_404(Coupon, pk=pk)
+    coupon.is_active = False
+    coupon.save(update_fields=["is_active", "updated_at"])
+    messages.success(request, "Coupon deactivated.")
+    return redirect("dashboard:coupon_list")
+
+
 @dashboard_permission_required("catalog.change_productvariant")
 @require_POST
 def variant_stock_update(request, pk: int):
@@ -234,6 +270,30 @@ def variant_stock_update(request, pk: int):
     except (ValueError, TypeError) as exc:
         messages.error(request, f"Invalid stock value: {exc}")
     return redirect("dashboard:product_edit", pk=variant.product_id)
+
+
+@dashboard_permission_required("catalog.change_productvariant")
+def variant_edit(request, pk: int):
+    variant = get_object_or_404(ProductVariant, pk=pk)
+    form = ProductVariantForm(request.POST or None, instance=variant)
+    if request.method == "POST" and form.is_valid():
+        old_price = variant.price
+        variant = form.save(commit=False)
+        raw_options = request.POST.get("option_values_json", "{}")
+        try:
+            values = json.loads(raw_options)
+            if not isinstance(values, dict) or not all(isinstance(k, str) and isinstance(v, (str, int, float, bool, type(None))) for k, v in values.items()):
+                raise ValueError
+        except (ValueError, TypeError):
+            form.add_error(None, "Option values must be a JSON object with simple values.")
+        else:
+            variant.option_values = values
+            variant.save()
+            if old_price != variant.price:
+                logger.info("Variant price changed variant_id=%s old=%s new=%s", variant.pk, old_price, variant.price)
+            messages.success(request, "Variant updated.")
+            return redirect("dashboard:product_edit", pk=variant.product_id)
+    return render(request, "dashboard/generic_form.html", {"form": form, "title": "Edit Variant", "back_url": "dashboard:product_list"})
 
 
 @dashboard_permission_required("catalog.change_productvariant")
@@ -389,7 +449,7 @@ def order_list(request):
     status_filter = request.GET.get("status") or ""
     payment_filter = request.GET.get("payment_status") or ""
 
-    qs = Order.objects.prefetch_related("items", "shipments").order_by("-created_at")
+    qs = Order.objects.select_related("user").prefetch_related("items", "shipments").order_by("-created_at")
     if q:
         qs = qs.filter(
             Q(order_number__icontains=q)
@@ -401,6 +461,20 @@ def order_list(request):
         qs = qs.filter(status=status_filter)
     if payment_filter:
         qs = qs.filter(payment_status=payment_filter)
+    start_date, end_date = request.GET.get("from", ""), request.GET.get("to", "")
+    if start_date:
+        qs = qs.filter(created_at__date__gte=start_date)
+    if end_date:
+        qs = qs.filter(created_at__date__lte=end_date)
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="paid-orders-gst.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["Order", "Date", "Customer", "Email", "Subtotal", "Discount", "Shipping", "Total", "HSN", "Taxable", "GST Rate", "CGST", "SGST", "IGST"])
+        for order in qs.filter(payment_status=Order.PaymentStatus.PAID).iterator():
+            for item in order.items.all():
+                writer.writerow([order.order_number, order.created_at.isoformat(), order.customer_name, order.customer_email, order.subtotal, order.discount_amount, order.shipping_cost, order.total_amount, item.hsn_code_snapshot, item.taxable_value, item.gst_rate_snapshot, item.cgst_amount, item.sgst_amount, item.igst_amount])
+        return response
 
     paginator = Paginator(qs, 25)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -414,6 +488,7 @@ def order_list(request):
             "payment_filter": payment_filter,
             "status_choices": Order.Status.choices,
             "payment_choices": Order.PaymentStatus.choices,
+            "start_date": start_date, "end_date": end_date,
         },
     )
 
@@ -550,7 +625,19 @@ def shipment_event_add(request, pk: int):
 def homepage_builder(request):
     banners = HeroBanner.objects.order_by("display_order", "-created_at")
     sections = HomepageSection.objects.select_related("category", "collection").order_by("display_order", "id")
-    return render(request, "dashboard/homepage_builder.html", {"banners": banners, "sections": sections})
+    instagram_tiles = InstagramTile.objects.order_by("display_order", "id")
+    return render(request, "dashboard/homepage_builder.html", {"banners": banners, "sections": sections, "instagram_tiles": instagram_tiles})
+
+
+@dashboard_permission_required("storefront.change_herobanner")
+def instagram_tile_edit(request, pk: int | None = None):
+    tile = get_object_or_404(InstagramTile, pk=pk) if pk else None
+    form = InstagramTileForm(request.POST or None, request.FILES or None, instance=tile)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Instagram tile saved.")
+        return redirect("dashboard:homepage_builder")
+    return render(request, "dashboard/generic_form.html", {"form": form, "title": "Instagram Tile", "back_url": "dashboard:homepage_builder"})
 
 
 @dashboard_permission_required("storefront.change_herobanner")
@@ -589,8 +676,18 @@ def site_settings_edit(request):
 @dashboard_permission_required("storefront.view_contentpage")
 def page_list(request):
     pages = ContentPage.objects.order_by("title")
-    inquiries = ContactInquiry.objects.order_by("-created_at")[:25]
+    inquiries = Paginator(ContactInquiry.objects.order_by("-created_at"), 25).get_page(request.GET.get("inquiry_page"))
     return render(request, "dashboard/page_list.html", {"pages": pages, "inquiries": inquiries})
+
+
+@dashboard_permission_required("storefront.change_contactinquiry")
+@require_POST
+def inquiry_resolve(request, pk: int):
+    inquiry = get_object_or_404(ContactInquiry, pk=pk)
+    inquiry.is_resolved = True
+    inquiry.save(update_fields=["is_resolved", "updated_at"])
+    messages.success(request, "Inquiry marked resolved.")
+    return redirect("dashboard:page_list")
 
 
 @dashboard_permission_required("storefront.change_contentpage")

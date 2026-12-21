@@ -102,3 +102,16 @@ class SearchQuery(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.query} ({self.result_count} results)"
+
+
+class InstagramTile(TimeStampedModel):
+    """Owner-managed image and destination for the storefront Instagram strip."""
+
+    image = models.ImageField(upload_to="instagram/%Y/%m/")
+    link = models.URLField(blank=True)
+    alt_text = models.CharField(max_length=180, blank=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True, db_index=True)
+
+    class Meta:
+        ordering = ["display_order", "id"]

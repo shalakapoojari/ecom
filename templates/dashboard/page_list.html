@@ -2,6 +2,7 @@
 {% block page_heading %}Content Pages &amp; Customer Inquiries{% endblock %}
 {% block content %}
 <div class="space-y-8">
+  <div role="alert" class="policy-review-banner"><strong>REVIEW BEFORE LAUNCH:</strong> policy pages require owner and professional review before they are published.</div>
   <div class="bg-white border border-[#E7DFD3] rounded-xl p-6">
     <div class="flex items-center justify-between mb-4">
       <h2 class="font-semibold text-[#14213D]">Pages (About Us, Policies)</h2>
@@ -26,11 +27,13 @@
         <div class="py-3">
           <p class="font-medium text-[#14213D]">{{ inq.subject }} &mdash; {{ inq.name }} ({{ inq.email }})</p>
           <p class="text-stone-600 text-xs mt-1">{{ inq.message }}</p>
+          {% if not inq.is_resolved %}<form method="post" action="{% url 'dashboard:inquiry_resolve' inq.id %}">{% csrf_token %}<button type="submit">Mark resolved</button></form>{% else %}<span>Resolved</span>{% endif %}
         </div>
       {% empty %}
         <p class="text-stone-500 text-sm">No contact inquiries yet.</p>
       {% endfor %}
     </div>
+    {% if inquiries.has_other_pages %}<nav aria-label="Inquiry pages">{% if inquiries.has_previous %}<a href="?inquiry_page={{ inquiries.previous_page_number }}">Previous</a>{% endif %} Page {{ inquiries.number }} of {{ inquiries.paginator.num_pages }} {% if inquiries.has_next %}<a href="?inquiry_page={{ inquiries.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
   </div>
 </div>
 {% endblock %}

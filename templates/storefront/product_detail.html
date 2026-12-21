@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load core_tags %}
+{% load core_tags static %}
 {% block title %}{{ product.meta_title|default:product.name }} | Shivani Arts{% endblock %}
 {% block meta_description %}{{ product.meta_description|default:product.short_description }}{% endblock %}
 
@@ -26,8 +26,8 @@
       </div>
       {% if product.prefetched_images|length > 1 %}
         <div class="grid grid-cols-5 gap-3">
-          {% for img in product.images.all %}
-            <button type="button" onclick="document.getElementById('main-product-image').src='{{ img.image.url }}'" class="aspect-square rounded-lg overflow-hidden border border-[#E7DFD3] hover:border-[#6B1D2F] focus:outline-none">
+          {% for img in product.prefetched_images %}
+            <button type="button" class="product-thumbnail aspect-square rounded-lg overflow-hidden border border-[#E7DFD3] hover:border-[#6B1D2F] focus:outline-none" data-image-src="{{ img.image.url }}" data-image-srcset="{{ img.srcset }}">
               <img src="{{ img.image.url }}"{% if img.srcset %} srcset="{{ img.srcset }}" sizes="20vw"{% endif %} width="{{ img.width|default:400 }}" height="{{ img.height|default:500 }}" loading="lazy" decoding="async" alt="{{ img.alt_text|default:product.name }}" class="w-full h-full object-cover">
             </button>
           {% endfor %}
@@ -63,10 +63,9 @@
               {% for v in variants %}
                 <button type="button"
                         data-variant-id="{{ v.id }}"
-                        onclick="selectVariant({{ v.id }})"
                         class="variant-btn px-4 py-2 rounded-md border text-sm flex items-center gap-2 transition-colors {% if forloop.first %}border-[#6B1D2F] bg-[#6B1D2F]/5 text-[#6B1D2F] font-semibold{% else %}border-stone-300 bg-white text-stone-700 hover:border-[#14213D]{% endif %}">
                   {% if v.color_hex %}
-                    <span class="w-3.5 h-3.5 rounded-full border border-stone-300" style="background-color: {{ v.color_hex }};"></span>
+                    <span class="variant-color-swatch w-3.5 h-3.5 rounded-full border border-stone-300" data-color="{{ v.color_hex }}"></span>
                   {% endif %}
                   <span>{{ v.name }}</span>
                 </button>
@@ -128,73 +127,5 @@
 
 {{ variants_json|json_script:"variants-data" }}
 {{ variant_axes|json_script:"variant-axes-data" }}
-<script>
-  const VARIANTS = JSON.parse(document.getElementById('variants-data').textContent);
-  const VARIANT_AXES = JSON.parse(document.getElementById('variant-axes-data').textContent);
-  function formatINR(val) {
-    const n = parseFloat(val);
-    if (isNaN(n)) return '₹' + val;
-    return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-  }
-  function selectVariant(id) {
-    const v = VARIANTS.find(x => x.id === id);
-    if (!v) return;
-    document.getElementById('selected-variant-id').value = v.id;
-    document.getElementById('variant-price').textContent = formatINR(v.price);
-    document.getElementById('variant-sku').textContent = v.sku;
-    document.querySelectorAll('.variant-axis').forEach(el => { if (v.option_values?.[el.dataset.axis]) el.value = v.option_values[el.dataset.axis]; });
-
-    const cmp = document.getElementById('variant-compare-price');
-    if (v.compare_at_price && parseFloat(v.compare_at_price) > parseFloat(v.price)) {
-      cmp.textContent = formatINR(v.compare_at_price);
-      cmp.classList.remove('hidden');
-    } else {
-      cmp.classList.add('hidden');
-    }
-
-    const badge = document.getElementById('variant-stock-badge');
-    const btn = document.getElementById('add-to-bag-btn');
-    const qtyInput = document.getElementById('qty-input');
-    if (v.in_stock) {
-      badge.textContent = v.stock <= 3 ? `Only ${v.stock} left` : 'In Stock';
-      btn.disabled = false;
-      btn.textContent = 'Add to Bag';
-      qtyInput.max = v.stock;
-    } else {
-      badge.textContent = 'Out of Stock';
-      btn.disabled = true;
-      btn.textContent = 'Sold Out';
-    }
-
-    document.querySelectorAll('.variant-btn').forEach(el => {
-      const active = parseInt(el.dataset.variantId, 10) === id;
-      el.classList.toggle('border-[#6B1D2F]', active);
-      el.classList.toggle('bg-[#6B1D2F]/5', active);
-      el.classList.toggle('text-[#6B1D2F]', active);
-      el.classList.toggle('font-semibold', active);
-      el.classList.toggle('border-stone-300', !active);
-    });
-  }
-  const axisContainer = document.getElementById('variant-axis-selectors');
-  VARIANT_AXES.forEach(axis => {
-    const values = [...new Set(VARIANTS.map(v => v.option_values?.[axis.code]).filter(Boolean))];
-    if (values.length < 2) return;
-    const label = document.createElement('label');
-    label.textContent = axis.name;
-    label.className = 'block text-xs font-semibold uppercase tracking-wider text-stone-700';
-    const select = document.createElement('select');
-    select.className = 'variant-axis mt-1 w-full rounded-md border border-stone-300 px-3 py-2';
-    select.dataset.axis = axis.code;
-    values.forEach(value => { const option = document.createElement('option'); option.value = value; option.textContent = value; select.appendChild(option); });
-    select.addEventListener('change', () => {
-      const selected = Object.fromEntries([...document.querySelectorAll('.variant-axis')].map(el => [el.dataset.axis, el.value]));
-      const match = VARIANTS.find(v => Object.entries(selected).every(([key, value]) => v.option_values?.[key] === value));
-      if (match) selectVariant(match.id);
-    });
-    axisContainer.append(label, select);
-  });
-  if (VARIANTS.length > 0) {
-    selectVariant(VARIANTS[0].id);
-  }
-</script>
+<script src="{% static 'js/product-detail.js' %}" defer></script>
 {% endblock %}

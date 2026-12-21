@@ -220,4 +220,5 @@
 </section>
 
 {% endcache %}
+{% if instagram_tiles %}<section class="instagram-strip" aria-label="Shivani Arts on Instagram"><h2>Follow our studio</h2><div class="instagram-grid">{% for tile in instagram_tiles %}<a href="{{ tile.link|default:site_settings.instagram_url }}" rel="noopener"><img src="{{ tile.image.url }}" width="400" height="400" loading="lazy" alt="{{ tile.alt_text|default:'Shivani Arts Instagram' }}"></a>{% endfor %}</div></section>{% endif %}
 {% endblock %}

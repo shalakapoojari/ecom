@@ -33,6 +33,8 @@ def razorpay_callback(request):
     order_number = request.POST.get("order_number", "").strip()
 
     order = get_object_or_404(Order, order_number=order_number)
+    if not _authorize_order_access(request, order):
+        return HttpResponseForbidden("Not authorized for this order.")
     if not order.payments.filter(razorpay_order_id=rzp_order_id).exists():
         return HttpResponseBadRequest("Invalid Razorpay order reference.")
 
@@ -47,6 +49,9 @@ def razorpay_callback(request):
 
     try:
         captured_payment = get_razorpay_client().payment.fetch(rzp_payment_id)
+        if captured_payment.get("status") != "captured" or captured_payment.get("order_id") != rzp_order_id:
+            messages.error(request, "Payment is not captured for this order yet. Please retry shortly.")
+            return redirect("orders:pay", order_number=order.order_number)
         confirm_payment_success(
             razorpay_order_id=rzp_order_id,
             razorpay_payment_id=rzp_payment_id,
@@ -107,9 +112,17 @@ def razorpay_failure(request):
 @require_POST
 def razorpay_webhook(request):
     """Signed Razorpay webhook endpoint with idempotent event processing."""
+    if int(request.META.get("CONTENT_LENGTH") or 0) > 1024 * 1024:
+        return HttpResponseBadRequest("Payload too large")
     raw_body = request.body
+    if len(raw_body) > 1024 * 1024:
+        return HttpResponseBadRequest("Payload too large")
     signature = request.headers.get("X-Razorpay-Signature", "")
     event_id = request.headers.get("X-Razorpay-Event-Id", "")
+
+    verified = verify_webhook_signature(raw_body, signature)
+    if not verified:
+        return HttpResponse("Invalid signature", status=400)
 
     try:
         payload = json.loads(raw_body.decode("utf-8"))
@@ -121,7 +134,6 @@ def razorpay_webhook(request):
         entity_id = payload.get("payload", {}).get("payment", {}).get("entity", {}).get("id", "")
         event_id = f"{event_type}:{entity_id}:{payload.get('created_at', '')}"
 
-    verified = verify_webhook_signature(raw_body, signature)
     webhook_event = process_webhook_event(
         event_id=event_id,
         event_type=event_type,

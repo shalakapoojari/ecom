@@ -12,12 +12,13 @@
       <h2 class="font-editorial text-2xl text-[#14213D] border-b border-[#E7DFD3] pb-3">Shipping &amp; Contact Details</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {% for field in form %}
-          <div class="{% if field.name in 'shipping_address_line_1 shipping_address_line_2 customer_notes' %}sm:col-span-2{% endif %}">
+          {% if field.name != 'save_address' or user.is_authenticated %}<div class="{% if field.name in 'shipping_address_line_1 shipping_address_line_2 customer_notes' %}sm:col-span-2{% endif %}">
             <label for="{{ field.id_for_label }}" class="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1">{{ field.label }}</label>
             {{ field }}
             {% if field.errors %}<p class="text-xs text-red-600 mt-1">{{ field.errors.0 }}</p>{% endif %}
-          </div>
+          </div>{% endif %}
         {% endfor %}
+      <button type="submit" name="apply_coupon" value="1" class="coupon-apply">Apply coupon</button>
       </div>
       <button type="submit" class="w-full py-3.5 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-semibold text-sm tracking-wide hover:bg-[#541524] transition-colors">
         Continue to Payment ({{ cart.total|inr }})
@@ -40,8 +41,9 @@
       <div class="border-t border-[#E7DFD3] pt-3 space-y-1.5 text-sm">
         <div class="flex justify-between"><span>Subtotal</span><span>{{ cart.subtotal|inr }}</span></div>
         <div class="flex justify-between"><span>Shipping</span><span>{% if cart.shipping_cost == 0 %}Complimentary{% else %}{{ cart.shipping_cost|inr }}{% endif %}</span></div>
+        {% if coupon_preview_discount %}<div class="flex justify-between"><span>Coupon discount</span><span>-{{ coupon_preview_discount|inr }}</span></div>{% endif %}
         <div class="flex justify-between font-semibold text-base text-[#6B1D2F] pt-2 border-t border-[#E7DFD3]">
-          <span>Total Payable</span><span>{{ cart.total|inr }}</span>
+          <span>Total Payable</span><span>{{ checkout_total|inr }}</span>
         </div>
       </div>
     </div>

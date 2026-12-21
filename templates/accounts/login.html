@@ -19,6 +19,7 @@
         </div>
       {% endfor %}
       <button type="submit" class="w-full py-2.5 rounded-md bg-[#6B1D2F] text-[#FAF7F2] font-medium hover:bg-[#541524] transition-colors">Sign In</button>
+      <p><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
     </form>
     <p class="text-center text-sm text-stone-600 mt-5">
       New to Shivani Arts? <a href="{% url 'accounts:register' %}" class="text-[#6B1D2F] font-semibold hover:underline">Create an account</a>

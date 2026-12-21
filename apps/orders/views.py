@@ -1,5 +1,7 @@
 """Order payment, confirmation, and customer tracking views."""
 
+import logging
+
 from django.conf import settings
 from django.contrib import messages
 from django.http import Http404
@@ -7,6 +9,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.orders.models import Order
 from apps.payments.services import create_razorpay_order
 from apps.core.ratelimit import rate_limit
+from apps.inventory.services import InsufficientStockError, reserve_stock_for_order
+
+logger = logging.getLogger(__name__)
 
 
 def _authorize_order_access(request, order: Order) -> bool:
@@ -37,9 +42,14 @@ def order_pay(request, order_number: str):
     payment_error = None
     payment = None
     try:
+        reserve_stock_for_order(order)
         payment = create_razorpay_order(order)
+    except InsufficientStockError:
+        messages.error(request, "Some items are no longer available. Your order cannot be paid for.")
+        return redirect("orders:confirmation", order_number=order.order_number)
     except Exception as exc:
-        payment_error = f"Unable to initialize Razorpay payment gateway: {exc}"
+        logger.exception("Unable to initialize payment for order %s", order.order_number)
+        payment_error = "Unable to initialize payment at this time. Please try again shortly."
 
     return render(
         request,

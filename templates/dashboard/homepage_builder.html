@@ -41,5 +41,9 @@
       {% endfor %}
     </div>
   </div>
+  <section class="bg-white border border-[#E7DFD3] rounded-xl p-6">
+    <h2>Instagram tiles <a href="{% url 'dashboard:instagram_tile_create' %}">+ Add tile</a></h2>
+    {% for tile in instagram_tiles %}<p>{{ tile.alt_text|default:"Image tile" }} · {{ tile.is_active|yesno:"Active,Inactive" }} <a href="{% url 'dashboard:instagram_tile_edit' tile.id %}">Edit</a></p>{% empty %}<p>Upload up to five square Instagram images.</p>{% endfor %}
+  </section>
 </div>
 {% endblock %}

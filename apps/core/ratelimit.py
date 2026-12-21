@@ -5,12 +5,16 @@ from django.contrib import messages
 from django.core.cache import cache
 from django.http import HttpResponse
 from django.shortcuts import redirect
+from django.conf import settings
 
 
 def get_client_ip(request) -> str:
     xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
     if xff:
-        return xff.split(",")[0].strip()
+        values = [value.strip() for value in xff.split(",") if value.strip()]
+        trusted_count = max(0, int(getattr(settings, "TRUSTED_PROXY_COUNT", 1)))
+        if trusted_count and len(values) >= trusted_count:
+            return values[-trusted_count]
     return request.META.get("REMOTE_ADDR", "unknown")
 
 
@@ -48,3 +52,10 @@ def rate_limit(scope: str, limit: int, window_seconds: int, methods: tuple[str, 
         return _wrapped
 
     return decorator
+
+
+def rate_limit_identifier(scope: str, identifier: str, limit: int, window_seconds: int) -> bool:
+    """Rate limit a normalized account identifier without storing it in cache keys."""
+    import hashlib
+    digest = hashlib.sha256((identifier or "").strip().casefold().encode()).hexdigest()
+    return is_rate_limited(f"{scope}:identifier:{digest}", limit, window_seconds)

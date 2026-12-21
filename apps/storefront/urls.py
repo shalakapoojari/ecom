@@ -1,13 +1,14 @@
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 from apps.storefront import views
-from apps.storefront.sitemaps import CategorySitemap, ProductSitemap
+from apps.storefront.sitemaps import CategorySitemap, ProductSitemap, StaticPageSitemap
 
 app_name = "storefront"
 
 sitemaps = {
     "products": ProductSitemap,
     "categories": CategorySitemap,
+    "static": StaticPageSitemap,
 }
 
 urlpatterns = [

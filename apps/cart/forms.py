@@ -28,6 +28,7 @@ INDIAN_STATES = [
 
 class CheckoutForm(forms.Form):
     coupon_code = forms.CharField(required=False, max_length=40, label="Coupon code")
+    save_address = forms.BooleanField(required=False, label="Save this address")
     accept_terms = forms.BooleanField(label="I agree to the Terms and Privacy Policy")
     customer_name = forms.CharField(
         max_length=150,
@@ -66,8 +67,9 @@ class CheckoutForm(forms.Form):
         widget=forms.Select(attrs={"class": INPUT_CLS}, choices=INDIAN_STATES),
     )
     shipping_postal_code = forms.CharField(
-        max_length=20,
+        max_length=6,
         label="PIN Code",
+        validators=[RegexValidator(r"^[1-9]\d{5}$", "Enter a valid 6-digit Indian PIN code.")],
         widget=forms.TextInput(attrs={"class": INPUT_CLS, "placeholder": "400001"}),
     )
     shipping_country = forms.CharField(
@@ -80,3 +82,11 @@ class CheckoutForm(forms.Form):
         label="Order / Gift Notes (Optional)",
         widget=forms.Textarea(attrs={"rows": 2, "class": INPUT_CLS}),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.order_fields([
+            "customer_name", "customer_email", "customer_phone", "shipping_address_line_1",
+            "shipping_address_line_2", "shipping_city", "shipping_state", "shipping_postal_code",
+            "shipping_country", "customer_notes", "coupon_code", "save_address", "accept_terms",
+        ])

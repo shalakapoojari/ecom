@@ -34,8 +34,17 @@ ROLE_PERMISSIONS = {
 }
 
 
-def _get_or_create_permission(app_label: str, codename: str) -> Permission:
-    model_name, action = codename.split(".", 1)
+def _get_or_create_permission(app_label: str, qualified_codename: str) -> Permission:
+    existing = Permission.objects.filter(content_type__app_label=app_label, codename=qualified_codename).first()
+    if existing:
+        return existing
+    model_name = qualified_codename.split("_", 1)[-1]
+    app_config = apps.get_app_config(app_label)
+    for model in app_config.get_models():
+        if any(codename == qualified_codename for codename, _ in model._meta.permissions):
+            model_name = model._meta.model_name
+            break
+    action = qualified_codename
     content_type = ContentType.objects.get(app_label=app_label, model=model_name)
     permission, _ = Permission.objects.get_or_create(
         content_type=content_type,

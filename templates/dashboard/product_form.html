@@ -98,6 +98,7 @@
                   </form>
                 </td>
                 <td class="py-2.5 text-right">
+                  <a href="{% url 'dashboard:variant_edit' v.id %}">Edit</a>
                   <form method="post" action="{% url 'dashboard:variant_archive_toggle' v.id %}">
                     {% csrf_token %}
                     <button type="submit" class="text-xs text-stone-500 hover:text-stone-900">{% if v.is_archived %}Restore{% else %}Archive{% endif %}</button>

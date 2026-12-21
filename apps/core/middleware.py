@@ -30,7 +30,8 @@ class AdminAccessMiddleware:
         if request.path.startswith(self.admin_prefix):
             allowed_ips = getattr(settings, "ADMIN_ALLOWED_IPS", [])
             if allowed_ips:
-                client_ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+                from apps.core.ratelimit import get_client_ip
+                client_ip = get_client_ip(request)
                 if client_ip not in allowed_ips:
                     return HttpResponseForbidden("Access restricted.")
             if request.user.is_authenticated and not request.user.is_superuser:

@@ -113,7 +113,7 @@ Before enabling the purge task the first time, run this dry-run command manually
 In the Razorpay Dashboard -> Webhooks:
 - URL: `https://<yourdomain.com>/payments/razorpay/webhook/`
 - Secret: must match `RAZORPAY_WEBHOOK_SECRET` in `.env`
-- Events: `payment.captured`, `order.paid`, `payment.failed`
+- Events: `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`, `refund.failed`
 
 ## 7. Email deliverability
 
@@ -129,3 +129,15 @@ Production writes JSON lines containing UTC timestamp, level, logger, message, a
 
 ### Tax and policy configuration
 Configure each product's HSN and GST rate (or set a category fallback) and set the seller state in Site Settings. Existing prices remain gross/inclusive; the order stores the tax split at checkout. Have a qualified tax professional verify HSN codes, rates, place-of-supply treatment, and invoice requirements before using these values for filings. Review the seeded policy drafts and replace business-specific placeholders before publishing.
+
+## Owner supplied launch assets and review
+
+- Supply one hero model photograph, three collection banners, one promotion image, and five Instagram strip images. Use images the business owns or has licensed; the codebase uses CSS placeholders when optional slots are empty.
+- Confirm the SA logo and favicon, image alt text, social profile URLs, business contact details, GST registration details, shipping charges, and Razorpay test-to-live configuration.
+- Mark and obtain professional review of privacy, terms, shipping, returns/refunds, grievance, GST, HSN, and tax treatment before launch. Seeded policy copy is placeholder text.
+- Complete the test-mode checklist: guest and account checkout, coupon, failed payment, paid cancellation/refund, refund webhooks, order tracking, and mobile accessibility.
+
+Product image derivatives can be backfilled after deployment. Run monthly or after a bulk image import:
+```bash
+/home/<username>/ShivaniArts/venv/bin/python /home/<username>/ShivaniArts/manage.py backfill_product_images --settings=config.settings.production
+```

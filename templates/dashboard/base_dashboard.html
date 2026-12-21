@@ -5,8 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Owner Dashboard | Shivani Arts{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/output.css' %}">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 </head>
 <body class="min-h-screen bg-[#FAF7F2] text-[#1F2421] flex">
   <!-- Sidebar -->
@@ -19,6 +21,7 @@
     </div>
     <nav class="flex-1 p-4 space-y-1 text-sm">
       <a href="{% url 'dashboard:overview' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Overview</a>
+      <a href="{% url 'dashboard:coupon_list' %}">Coupons</a>
       <a href="{% url 'dashboard:order_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Orders &amp; Shipping</a>
       <a href="{% url 'dashboard:product_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Products &amp; Stock</a>
       <a href="{% url 'dashboard:category_list' %}" class="block px-3 py-2 rounded-md hover:bg-white/10">Categories</a>

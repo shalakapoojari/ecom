@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Email preferences | Shivani Arts{% endblock %}
+{% block content %}<main class="account-card"><h1>Email preferences</h1>{% if valid_token %}<p>Confirm that you want to stop receiving marketing emails.</p><form method="post">{% csrf_token %}<button type="submit">Unsubscribe</button></form>{% else %}<p>This unsubscribe link is invalid or has expired.</p>{% endif %}</main>{% endblock %}

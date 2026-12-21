@@ -6,7 +6,7 @@ Guidance for AI coding agents (Claude Code, Cursor, Codex, Copilot, etc.) workin
 
 ## 1. Project at a glance
 
-- **Stack (do not change):** Django, MySQL in production / SQLite in development, Razorpay payments, Tailwind CSS, server-rendered Django templates, hosted on PythonAnywhere.
+- **Stack (do not change):** Django, MySQL in production / SQLite in development, Razorpay payments, server-rendered Django templates, hand-written plain CSS, and minimal vanilla JavaScript, hosted on PythonAnywhere.
 - **Allowed additions:** small progressive-enhancement libraries (htmx, Alpine) and pure-Python, PythonAnywhere-compatible packages. No React/Vue rewrite, no DB switch, no production dependency on Docker.
 - **Settings:** `config/settings/{base,development,production}.py`. Default for `manage.py` is `development`. WSGI/ASGI use `production`.
 - **Auth model:** `accounts.User` (roles `OWNER`, `STAFF`, `CUSTOMER`). Always use `settings.AUTH_USER_MODEL` / `get_user_model()` in new code, never import `User` into other apps' models.
@@ -28,7 +28,7 @@ apps/
   dashboard/     Owner dashboard at /dashboard/ (forms, views, urls)
 config/          settings, root urls, wsgi/asgi
 templates/       base.html, per-app folders, emails/ (paired .html + .txt), dashboard/
-static/          css (Tailwind), images
+static/          css (plain CSS), js (vanilla JavaScript), images
 docs/            deployment_pythonanywhere.md, backup_and_restore.md
 ```
 
@@ -58,7 +58,7 @@ If `ruff`, `pre-commit`, or CI config exist in the repo, run them too. Don't ass
 5. **Soft delete, don't hard delete** products and variants (`is_archived`, `is_active`). `OrderItem.variant` is `SET_NULL`; `StockMovement.variant` is `PROTECT`.
 6. **Templates** extend `base.html` (storefront) or `dashboard/base_dashboard.html`. Load `core_tags` and use `{{ value|inr }}` for currency. Every transactional email needs both `.html` (extends `emails/base_email.html`) and `.txt`.
 7. **Settings via environment.** Anything configurable or secret uses `env(...)` in settings and is documented in `.env.example`. Never hardcode keys, hosts, or emails.
-8. **Style:** match surrounding code. Type hints on service functions, docstrings on services, `from __future__` not required. Brand colours: burgundy `#6B1D2F` / `#4B181E`, navy `#14213D`, gold `#C5A059`, ivory `#F6F1EA` / `#FAF7F2`. Headings use Cormorant Garamond (`font-editorial`), body uses Plus Jakarta Sans.
+8. **Style:** match surrounding code. Type hints on service functions, docstrings on services, `from __future__` not required. Brand colours: burgundy `#6B1D2F` / `#4B181E`, navy `#14213D`, gold `#C5A059`, ivory `#F6F1EA` / `#FAF7F2`. Headings use Cormorant Garamond, body uses Jost or Plus Jakarta Sans.
 
 ## 5. High-risk areas (extra care, extra tests)
 
@@ -104,7 +104,7 @@ Check these before assuming code is correct, and don't copy the problematic patt
 - Context processors (`site_context`, `cart_context`) run on **every** request. Keep them cheap and free of side effects.
 - Email sends currently happen synchronously. Prefer enqueueing a `PENDING` `NotificationLog` where the architecture supports it.
 - `SESSION_SAVE_EVERY_REQUEST = True` writes to the DB on every request. Don't add dependencies on it.
-- Templates currently load Tailwind from the CDN; this is not for production. Don't add more CDN-only styling dependencies.
+- Frontend styling uses hand-written plain CSS only. Do not add Node, npm, Tailwind, or frontend build tools.
 - Form `<label>` elements are not linked to their inputs. New templates must use `for="{{ field.id_for_label }}"`.
 - `OWNER` and `STAFF` currently have equal dashboard power. Don't assume fine-grained permissions exist yet.
 

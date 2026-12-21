@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.urls import include, path
 from apps.core.views import healthz, robots_txt
 
+
 admin_path = getattr(settings, "ADMIN_URL", "django-admin/").lstrip("/")
 
 urlpatterns = [
@@ -28,5 +29,8 @@ if settings.DEBUG:
 
 if settings.DEBUG and "debug_toolbar" in settings.INSTALLED_APPS:
     from debug_toolbar.toolbar import debug_toolbar_urls
-
     urlpatterns += debug_toolbar_urls()
+
+handler403 = "apps.core.views.permission_denied"
+handler404 = "apps.core.views.page_not_found"
+handler500 = "apps.core.views.server_error"

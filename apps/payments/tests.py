@@ -106,6 +106,61 @@ class CheckoutAndPaymentTests(TestCase):
         with self.assertRaises(ValueError):
             create_order_from_cart(another_cart, data)
 
+    def test_checkout_idempotency_distinguishes_changed_address_and_phone(self):
+        first_data = {
+            "customer_name": "Riya Kapoor", "customer_email": "address@example.com",
+            "customer_phone": "9988776655", "shipping_address_line_1": "42 Pali Hill",
+            "shipping_city": "Mumbai", "shipping_state": "Maharashtra", "shipping_postal_code": "400050",
+        }
+        first = create_order_from_cart(self.cart, first_data)
+        updated = {**first_data, "customer_phone": "9876543210", "shipping_address_line_1": "10 Marine Drive"}
+        second = create_order_from_cart(self.cart, updated)
+        self.assertNotEqual(first.pk, second.pk)
+        self.assertEqual(second.customer_phone, "9876543210")
+        self.assertEqual(second.shipping_address_line_1, "10 Marine Drive")
+
+    def test_coupon_discount_is_apportioned_before_inclusive_gst(self):
+        self.product.gst_rate = Decimal("18.00")
+        self.product.save(update_fields=["gst_rate"])
+        coupon = Coupon.objects.create(
+            code="GST10", percent=Decimal("10.00"), starts_at=timezone.now() - timedelta(minutes=1),
+            ends_at=timezone.now() + timedelta(days=1), minimum_order=Decimal("100.00"),
+        )
+        data = {
+            "customer_name": "Riya Kapoor", "customer_email": "gstcoupon@example.com",
+            "customer_phone": "9988776655", "shipping_address_line_1": "42 Pali Hill",
+            "shipping_city": "Mumbai", "shipping_state": "Maharashtra", "shipping_postal_code": "400050",
+            "coupon_code": coupon.code,
+        }
+        order = create_order_from_cart(self.cart, data)
+        item = order.items.get()
+        self.assertEqual(order.discount_amount, Decimal("500.00"))
+        self.assertEqual(item.taxable_value, Decimal("3813.56"))
+        self.assertEqual(item.cgst_amount + item.sgst_amount, Decimal("686.44"))
+
+    @patch("apps.payments.services.get_razorpay_client")
+    def test_zero_balance_does_not_create_gateway_order(self, get_client):
+        order = self._make_order()
+        order.total_amount = Decimal("0.00")
+        with self.assertRaises(ValueError):
+            create_razorpay_order(order)
+        get_client.assert_not_called()
+
+    def test_full_discount_order_is_blocked_before_payment(self):
+        coupon = Coupon.objects.create(
+            code="FREE100", percent=Decimal("100.00"), starts_at=timezone.now() - timedelta(minutes=1),
+            ends_at=timezone.now() + timedelta(days=1), minimum_order=Decimal("100.00"),
+        )
+        data = {
+            "customer_name": "Riya Kapoor", "customer_email": "free@example.com",
+            "customer_phone": "9988776655", "shipping_address_line_1": "42 Pali Hill",
+            "shipping_city": "Mumbai", "shipping_state": "Maharashtra", "shipping_postal_code": "400050",
+            "coupon_code": coupon.code,
+        }
+        with self.assertRaisesMessage(ValueError, "covers the full order total"):
+            create_order_from_cart(self.cart, data)
+        self.assertFalse(Order.objects.filter(customer_email="free@example.com").exists())
+
     @patch("apps.payments.services.get_razorpay_client")
     def test_razorpay_order_reuses_recent_created_attempt(self, get_client):
         order = self._make_order()

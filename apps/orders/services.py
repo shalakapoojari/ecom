@@ -56,8 +56,12 @@ def log_order_event(order: Order, event_type: str, message: str, actor=None, met
     )
 
 
-def _compute_cart_idempotency_key(cart: Cart, cart_items: list, total_amount: Decimal, email: str) -> str:
+def _compute_cart_idempotency_key(cart: Cart, cart_items: list, total_amount: Decimal, email: str, checkout_data: dict) -> str:
     parts = [f"cart:{cart.id}", f"email:{email.lower()}", f"total:{total_amount}"]
+    parts.extend(f"{key}:{checkout_data.get(key, '')}" for key in (
+        "customer_name", "customer_phone", "shipping_address_line_1", "shipping_address_line_2",
+        "shipping_city", "shipping_state", "shipping_postal_code", "shipping_country", "customer_notes",
+    ))
     for item in sorted(cart_items, key=lambda x: x.variant_id):
         parts.append(f"{item.variant_id}:{item.quantity}:{item.variant.price}")
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
@@ -91,6 +95,13 @@ def _validate_coupon(code: str, subtotal: Decimal, email: str, user=None):
     if coupon.maximum_discount is not None:
         discount = min(discount, coupon.maximum_discount)
     return coupon, min(discount, subtotal)
+
+
+@transaction.atomic
+def preview_coupon(code: str, subtotal: Decimal, email: str, user=None) -> Decimal:
+    """Validate a checkout coupon and return its discount without reserving a redemption."""
+    _, discount = _validate_coupon(code, subtotal, email, user)
+    return discount
 
 
 @transaction.atomic
@@ -128,8 +139,10 @@ def create_order_from_cart(cart: Cart, checkout_data: dict, user=None) -> Order:
         else site_settings.flat_shipping_fee
     )
     total_amount = subtotal - discount_amount + shipping_cost
+    if total_amount <= Decimal("0.00"):
+        raise ValueError("This coupon covers the full order total. Please contact support to complete this order.")
 
-    idem_key = _compute_cart_idempotency_key(cart, cart_items, total_amount, checkout_data["customer_email"])
+    idem_key = _compute_cart_idempotency_key(cart, cart_items, total_amount, checkout_data["customer_email"], checkout_data)
     existing_order = Order.objects.filter(
         idempotency_key=idem_key,
         terms_accepted=bool(checkout_data.get("accept_terms", False)),
@@ -169,16 +182,24 @@ def create_order_from_cart(cart: Cart, checkout_data: dict, user=None) -> Order:
             email=checkout_data["customer_email"], amount=discount_amount,
         )
 
-    for item in cart_items:
+    remaining_discount = discount_amount
+    for index, item in enumerate(cart_items):
         variant = item.variant
         primary_img = variant.images.first() or variant.product.primary_image
         image_url = primary_img.image.url if primary_img and primary_img.image else ""
         gross = variant.price * item.quantity
+        if index == len(cart_items) - 1:
+            line_discount = remaining_discount
+        else:
+            line_discount = (discount_amount * gross / subtotal).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if subtotal else Decimal("0.00")
+            line_discount = min(line_discount, remaining_discount)
+        remaining_discount -= line_discount
+        taxable_gross = gross - line_discount
         rate = variant.product.gst_rate
         if rate is None:
             rate = variant.product.category.gst_rate
-        taxable = (gross / (Decimal("1") + rate / Decimal("100"))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if rate else gross
-        tax = gross - taxable
+        taxable = (taxable_gross / (Decimal("1") + rate / Decimal("100"))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if rate else taxable_gross
+        tax = taxable_gross - taxable
         intra_state = variant.product.category_id and checkout_data["shipping_state"].strip().casefold() == site_settings.seller_state.strip().casefold()
         OrderItem.objects.create(
             order=order,
@@ -286,6 +307,11 @@ def cancel_order(order: Order, user=None, reason: str = "Cancelled by owner") ->
     order.cancel_reason = reason[:255]
     order.save(update_fields=["status", "fulfillment_status", "cancelled_at", "cancel_reason", "updated_at"])
     log_order_event(order, "CANCELLED", reason or "Order cancelled.", actor=user)
+    if order.payment_status == Order.PaymentStatus.PAID:
+        from apps.payments.services import refund_payment
+        transaction.on_commit(lambda: refund_payment(
+            order, reason=reason or "Order cancelled", user=user, idempotency_key=f"CANCEL_REFUND:{order.id}"
+        ))
     return order
 
 

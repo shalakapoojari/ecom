@@ -1,6 +1,7 @@
 from decimal import Decimal
 from django.core import mail
 from django.test import TestCase, override_settings
+from django.db.models.signals import post_migrate
 from django.urls import reverse
 from apps.accounts.models import User
 from apps.catalog.models import Category, Product, ProductVariant
@@ -18,6 +19,7 @@ class DashboardAndStorefrontTests(TestCase):
             email="owner@shivaniarts.com",
             password="StrongPassword123!",
             role=User.Role.OWNER,
+            email_verified=True,
         )
         self.customer = User.objects.create_user(
             username="cust",
@@ -30,6 +32,7 @@ class DashboardAndStorefrontTests(TestCase):
             email="support@example.com",
             password="StrongPassword123!",
             role=User.Role.STAFF,
+            email_verified=True,
         )
         self.cat = Category.objects.create(name="Clutches")
         self.product = Product.objects.create(
@@ -62,6 +65,14 @@ class DashboardAndStorefrontTests(TestCase):
         )
         resp_owner = self.client.get(reverse("dashboard:overview"))
         self.assertEqual(resp_owner.status_code, 200)
+
+    def test_post_migrate_dashboard_groups_have_access_permission(self):
+        from django.apps import apps
+        app_config = apps.get_app_config("dashboard")
+        post_migrate.send(sender=app_config, app_config=app_config, using="default", verbosity=0, interactive=False)
+        for group_name in ("Owner", "Support"):
+            group = self.owner.groups.model.objects.get(name=group_name)
+            self.assertTrue(group.permissions.filter(content_type__app_label="core", codename="access_dashboard").exists())
 
     def test_support_group_has_limited_dashboard_permissions(self):
         self.assertTrue(self.support.groups.filter(name="Support").exists())

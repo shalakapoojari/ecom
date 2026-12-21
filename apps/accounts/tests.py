@@ -114,3 +114,14 @@ class LoginOTPTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.email_verified)
         self.assertIn("_auth_user_id", self.client.session)
+
+    def test_password_reset_is_generic_and_token_is_not_stored(self):
+        response = self.client.post(reverse("accounts:password_reset"), {"email": self.user.email})
+        self.assertRedirects(response, reverse("accounts:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        from apps.notifications.models import NotificationLog
+        log = NotificationLog.objects.get(event_type=NotificationLog.EventType.PASSWORD_RESET)
+        self.assertEqual(log.body_text, "[OTP redacted]")
+        self.assertNotIn("/password-reset/confirm/", log.body_html)
+        unknown = self.client.post(reverse("accounts:password_reset"), {"email": "unknown@example.com"})
+        self.assertRedirects(unknown, reverse("accounts:password_reset_done"))

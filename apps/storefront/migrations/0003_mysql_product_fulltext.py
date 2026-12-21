@@ -7,7 +7,8 @@ INDEX_NAME = "catalog_product_fulltext_idx"
 def add_mysql_fulltext_index(apps, schema_editor):
     if schema_editor.connection.vendor != "mysql":
         return
-    table = schema_editor.quote_name("apps_catalog_product")
+    table_name = apps.get_model("catalog", "Product")._meta.db_table
+    table = schema_editor.quote_name(table_name)
     index = schema_editor.quote_name(INDEX_NAME)
     columns = ", ".join(
         schema_editor.quote_name(column)
@@ -19,7 +20,8 @@ def add_mysql_fulltext_index(apps, schema_editor):
 def remove_mysql_fulltext_index(apps, schema_editor):
     if schema_editor.connection.vendor != "mysql":
         return
-    table = schema_editor.quote_name("apps_catalog_product")
+    table_name = apps.get_model("catalog", "Product")._meta.db_table
+    table = schema_editor.quote_name(table_name)
     index = schema_editor.quote_name(INDEX_NAME)
     schema_editor.execute(f"DROP INDEX {index} ON {table}")
 

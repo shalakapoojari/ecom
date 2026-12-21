@@ -5,8 +5,15 @@ from django.utils import timezone
 from apps.notifications.models import NotificationLog
 from apps.notifications.services import send_order_notification
 from apps.orders.models import Order
-from apps.orders.services import log_order_event
+from apps.orders.services import InvalidOrderTransitionError, log_order_event
 from apps.shipping.models import Shipment, ShipmentEvent
+
+
+def _ensure_shippable(order: Order) -> None:
+    if order.payment_status != Order.PaymentStatus.PAID or order.status in {
+        Order.Status.CANCELLED, Order.Status.REFUNDED, Order.Status.AWAITING_PAYMENT,
+    }:
+        raise InvalidOrderTransitionError("Only paid, active orders can be shipped.")
 
 
 @transaction.atomic
@@ -21,6 +28,7 @@ def create_or_update_shipment(
     user=None,
 ) -> Shipment:
     """Create a shipment, log ShipmentEvent & OrderEvent, sync Order status, and notify on commit."""
+    _ensure_shippable(order)
     now = timezone.now()
     shipment = Shipment.objects.create(
         order=order,
@@ -82,6 +90,7 @@ def add_shipment_event(
     user=None,
 ) -> ShipmentEvent:
     """Append a tracking milestone to an existing shipment and update order status on commit."""
+    _ensure_shippable(shipment.order)
     now = timezone.now()
     shipment.status = status
     if status == Shipment.Status.SHIPPED and not shipment.shipped_at:

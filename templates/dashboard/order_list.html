@@ -12,7 +12,10 @@
     <option value="">All Payment Statuses</option>
     {% for val, lbl in payment_choices %}<option value="{{ val }}" {% if payment_filter == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
   </select>
+  <label for="date-from">From</label><input id="date-from" type="date" name="from" value="{{ start_date }}">
+  <label for="date-to">To</label><input id="date-to" type="date" name="to" value="{{ end_date }}">
   <button type="submit" class="px-4 py-2 rounded-md bg-[#14213D] text-white text-sm">Filter</button>
+  <button type="submit" name="export" value="csv">Export paid orders CSV</button>
 </form>
 
 <div class="bg-white border border-[#E7DFD3] rounded-xl overflow-x-auto">

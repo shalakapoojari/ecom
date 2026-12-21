@@ -25,6 +25,7 @@ class EmailAutomationTests(TestCase):
             email="optedin@example.com",
             password="StrongPassword123!",
             email_opt_in=True,
+            email_verified=True,
         )
         self.user_opt_out = User.objects.create_user(
             username="optedout",

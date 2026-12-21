@@ -1,9 +1,12 @@
 from decimal import Decimal
 from collections import Counter
+import json
+import re
 from django.core.cache import cache
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
+from django.test import RequestFactory
 from django.urls import reverse
 from apps.accounts.models import User
 from apps.cart.models import Cart, CartItem
@@ -52,6 +55,12 @@ class StorefrontQueryScalingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return Counter(tuple(query["sql"].split()[:6]) for query in queries)
 
+    def test_product_variant_json_script_contains_a_list(self):
+        response = self.client.get(self.product.get_absolute_url())
+        match = re.search(r'<script id="variants-data" type="application/json">(.*?)</script>', response.content.decode())
+        self.assertIsNotNone(match)
+        self.assertIsInstance(json.loads(match.group(1)), list)
+
     def test_storefront_and_dashboard_list_query_counts_do_not_grow_with_products(self):
         urls = [
             reverse("storefront:home"),
@@ -85,8 +94,13 @@ class SearchServiceTests(TestCase):
         category = Category.objects.create(name="Silk Scarves")
         Product.objects.create(name="Rose Silk Scarf", category=category, base_price=Decimal("900.00"))
 
-        self.assertEqual(search_products("rose").count(), 1)
-        self.assertEqual(search_products("not-a-product").count(), 0)
+        factory = RequestFactory()
+        request = factory.get("/shop/?q=rose")
+        request.session = type("Session", (), {"session_key": "test-session"})()
+        self.assertEqual(search_products("rose", request=request).count(), 1)
+        request = factory.get("/shop/?q=not-a-product")
+        request.session = type("Session", (), {"session_key": "test-session"})()
+        self.assertEqual(search_products("not-a-product", request=request).count(), 0)
         self.assertEqual(
             list(SearchQuery.objects.order_by("query").values_list("query", "result_count")),
             [("not-a-product", 0), ("rose", 1)],

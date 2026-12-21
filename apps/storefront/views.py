@@ -1,6 +1,5 @@
 """Customer-facing storefront views."""
 
-import json
 from django import forms
 from django.core.cache import cache
 from django.contrib import messages
@@ -17,7 +16,7 @@ from apps.catalog.models import (
 from apps.catalog.querysets import product_card_queryset
 from apps.core.cache_keys import HOMEPAGE_DATA_KEY
 from apps.storefront.search import search_products
-from apps.storefront.models import ContactInquiry, ContentPage, HeroBanner, HomepageSection
+from apps.storefront.models import ContactInquiry, ContentPage, HeroBanner, HomepageSection, InstagramTile
 from apps.core.ratelimit import rate_limit
 from apps.notifications.services import send_owner_alert
 
@@ -79,6 +78,7 @@ def _build_home_context():
         "hero_banner": hero_banner,
         "resolved_sections": resolved_sections,
         "showcase_products": showcase_products,
+        "instagram_tiles": list(InstagramTile.objects.filter(is_active=True).order_by("display_order", "id")[:5]),
     }
 
 
@@ -116,7 +116,7 @@ def _filtered_shop_context(request, category: Category | None = None, collection
 
     qs = qs.distinct()
     if q:
-        qs = search_products(q, queryset=qs)
+        qs = search_products(q, queryset=qs, request=request)
     else:
         qs = product_card_queryset(qs)
     if sort == "price_asc":
@@ -204,7 +204,7 @@ def product_detail(request, slug: str):
         {
             "product": product,
             "variants": variants,
-            "variants_json": json.dumps(variant_payload),
+            "variants_json": variant_payload,
             "variant_axes": [
                 {"code": link.attribute.code, "name": link.attribute.name}
                 for link in product.category.category_attributes.all()

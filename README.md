@@ -1,5 +1,16 @@
-# ecom
+# Shivani Arts
 
-## Local database options
+Django storefront for women's handbags, accessories, and handcrafted fashion. Production uses MySQL, Razorpay, and PythonAnywhere; development defaults to SQLite. Templates use plain CSS and vanilla JavaScript.
 
-SQLite is the default for everyday development. For MySQL-specific full-text and row-locking coverage, run `docker compose -f docker-compose.dev.yml up -d` and set `DATABASE_URL=mysql://shivaniarts:shivaniarts@127.0.0.1:3306/shivaniarts` in `.env`. Docker is for local development only; production uses PythonAnywhere MySQL. See [PythonAnywhere deployment](docs/deployment_pythonanywhere.md) for cache, static-file, and scheduled-task setup.
+## Local setup
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py runserver
+```
+
+Set a development `SECRET_KEY` in `.env`. Razorpay credentials must be test keys in development. Run tests with `python manage.py test`; see [PythonAnywhere deployment](docs/deployment_pythonanywhere.md) for production setup and scheduled tasks.

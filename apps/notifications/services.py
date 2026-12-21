@@ -102,6 +102,7 @@ def _create_and_send_email(
             body_text=stored_text,
             body_html=stored_html,
             status=NotificationLog.Status.PENDING,
+            max_retries=1 if redact_stored_body else 3,
             idempotency_key=idempotency_key,
         )
     except IntegrityError:
@@ -125,6 +126,19 @@ def send_otp_email(user, otp_code: str, purpose: str = "Sign-In") -> Notificatio
         subject=f"Your Shivani Arts {purpose} Verification Code",
         base_tpl="emails/otp_login",
         context={"user": user, "otp_code": otp_code, "purpose": purpose},
+        redact_stored_body=True,
+        send_immediately=True,
+    )
+
+
+def send_password_reset_email(user, reset_url: str) -> NotificationLog | None:
+    """Send a password reset link while keeping the token out of stored notification content."""
+    return _create_and_send_email(
+        recipient_email=user.email,
+        event_type=NotificationLog.EventType.PASSWORD_RESET,
+        subject="Reset your Shivani Arts password",
+        base_tpl="emails/password_reset",
+        context={"user": user, "reset_url": reset_url},
         redact_stored_body=True,
         send_immediately=True,
     )
@@ -221,6 +235,8 @@ def notify_subscribers_new_product(product) -> int:
     recipients = User.objects.filter(
         is_active=True,
         email_opt_in=True,
+        email_verified=True,
+        email_delivery_blocked=False,
     ).exclude(email="")
 
     site_url = settings.SITE_URL.rstrip("/")
@@ -253,6 +269,8 @@ def send_abandoned_cart_reminders(hours_threshold: int = 2) -> int:
             user__isnull=False,
             user__is_active=True,
             user__email_opt_in=True,
+            user__email_verified=True,
+            user__email_delivery_blocked=False,
             abandoned_reminder_sent_at__isnull=True,
             updated_at__lte=cutoff,
         )

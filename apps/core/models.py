@@ -37,6 +37,7 @@ class SiteSettings(TimeStampedModel):
     )
     instagram_url = models.URLField(blank=True)
     facebook_url = models.URLField(blank=True)
+    pinterest_url = models.URLField(blank=True)
     address = models.TextField(blank=True, default="Mumbai, Maharashtra, India")
     gst_number = models.CharField(max_length=30, blank=True)
     seller_state = models.CharField(max_length=100, default="Maharashtra")

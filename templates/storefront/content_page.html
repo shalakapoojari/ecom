@@ -2,6 +2,9 @@
 {% block title %}{{ page.meta_title|default:page.title }} | Shivani Arts{% endblock %}
 {% block content %}
 <div class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+  {% if page.slug in 'privacy-policy terms shipping-policy returns-refunds grievance-officer' %}
+    <div role="alert" class="policy-review-banner"><strong>REVIEW BEFORE LAUNCH</strong> — This policy is a placeholder and requires owner and professional review before publication.</div>
+  {% endif %}
   <h1 class="font-editorial text-4xl text-[#14213D]">{{ page.title }}</h1>
   <div class="mt-6 bg-white border border-[#E7DFD3] rounded-xl p-8 text-stone-700 leading-relaxed whitespace-pre-line">
     {{ page.body }}

@@ -69,7 +69,8 @@ if SENTRY_DSN:
     except ImportError:
         pass
 
-EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
+if EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+    raise ValueError("The console email backend is not allowed in production.")
 
 LOGGING = {
     "version": 1,

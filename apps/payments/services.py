@@ -36,6 +36,8 @@ def get_razorpay_client() -> razorpay.Client:
 def create_razorpay_order(order: Order) -> Payment:
     """Reuse recent CREATED Payment if amount matches, otherwise create a new Razorpay order."""
     recent_cutoff = timezone.now() - timedelta(minutes=30)
+    if order.total_amount <= Decimal("0.00"):
+        raise ValueError("Orders with no balance due do not need a payment gateway.")
     existing = (
         order.payments.filter(
             status=Payment.Status.CREATED,
@@ -468,6 +470,8 @@ def reconcile_payment_attempts(minutes: int = 15, batch_size: int = 100) -> dict
 
 @transaction.atomic
 def process_webhook_event(event_id: str, event_type: str, payload: dict, signature_verified: bool) -> WebhookEvent:
+    if not signature_verified:
+        raise ValueError("Webhook signature must be verified before storage.")
     """Idempotently process Razorpay webhook events."""
     webhook_event, created = WebhookEvent.objects.get_or_create(
         event_id=event_id,

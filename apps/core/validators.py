@@ -9,6 +9,8 @@ from PIL import Image, ImageOps
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB
+MAX_IMAGE_DIMENSION = 6000
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_DIMENSION * MAX_IMAGE_DIMENSION
 
 
 def validate_and_sanitize_image(uploaded_file) -> InMemoryUploadedFile | None:
@@ -34,6 +36,8 @@ def validate_and_sanitize_image(uploaded_file) -> InMemoryUploadedFile | None:
         uploaded_file.seek(0)
         img = Image.open(uploaded_file)
         img = ImageOps.exif_transpose(img)
+        if img.width > MAX_IMAGE_DIMENSION or img.height > MAX_IMAGE_DIMENSION:
+            raise ValidationError("Image dimensions must not exceed 6000 by 6000 pixels.")
     except Exception as exc:
         raise ValidationError("Uploaded file is not a valid image.") from exc
 

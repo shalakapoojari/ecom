@@ -12,6 +12,8 @@ def dashboard_permission_required(*permissions):
         def wrapped(request, *args, **kwargs):
             if not request.user.is_authenticated:
                 return redirect(f"/accounts/login/?next={request.path}")
+            if not request.user.email_verified:
+                raise PermissionDenied
             if not any(request.user.has_perm(permission) for permission in permissions):
                 raise PermissionDenied
             return view_func(request, *args, **kwargs)

@@ -9,11 +9,11 @@ from apps.catalog.querysets import product_card_queryset
 from apps.storefront.models import SearchQuery
 
 
-def search_products(query: str, queryset=None):
+def search_products(query: str, queryset=None, request=None):
     """Filter product results by query and record the total result count."""
     query = (query or "").strip()[:255]
     results = product_card_queryset(queryset if queryset is not None else Product.objects.all())
-    if not query:
+    if len(query) < 2:
         return results
 
     if connection.vendor == "mysql":
@@ -38,6 +38,11 @@ def search_products(query: str, queryset=None):
             | Q(category__name__icontains=query)
         )
 
-    result_count = results.count()
-    SearchQuery.objects.create(query=query, result_count=result_count)
+    if request is not None and request.GET.get("page", "1") == "1":
+        from django.core.cache import cache
+        digest = __import__("hashlib").sha256(query.casefold().encode()).hexdigest()
+        key = f"search-log:{request.session.session_key or 'new'}:{digest}"
+        if not cache.get(key):
+            SearchQuery.objects.create(query=query, result_count=results.count())
+            cache.set(key, True, timeout=600)
     return results
